@@ -10,11 +10,16 @@
  */
 
 import {
+  authorizationParts,
   type Credential,
+  registerWithdrawalScript,
+  smartWalletScriptAddress,
   type VestingDatum,
   vestedQuantity,
   walletDatumToData,
   type WalletDatum,
+  type WalletMintParams,
+  walletMintRedeemer,
   walletSpendParts,
 } from "@contracts-library/meshjs";
 import {
@@ -81,6 +86,33 @@ export function mintStablecoinParts(p: {
     output({
       address: p.to,
       value: { lovelace: 2_000_000n, [hashOf(p.script) + p.assetName]: p.quantity },
+    }),
+  ];
+}
+
+// ------------------------------------------------------------ agent wallet
+
+/**
+ * The library's `walletMintParts` with a chosen minimum ada for the wallet
+ * output: the library fixes it at 1.5 ADA, too little once the datum carries a
+ * delegated spender with its state. Same parts and redeemer otherwise.
+ */
+export function agentWalletMintParts(p: WalletMintParams & { lovelace: bigint }): PartEntry[] {
+  const policyId = hashOf(p.script);
+  return [
+    authorizationParts(p.admin, p.authorizer),
+    (p.registerScripts ?? []).map(registerWithdrawalScript),
+    mint.plutus({
+      script: p.script,
+      redeemer: { data: (tx) => walletMintRedeemer(tx.output("wallet")) },
+      assets: { [p.walletTokenName]: 1n },
+    }),
+    spend.pubKey({ utxo: p.seedUtxo }),
+    output({
+      label: "wallet",
+      address: smartWalletScriptAddress(p.script, p.networkId ?? 0),
+      value: { lovelace: p.lovelace, [policyId + p.walletTokenName]: 1n },
+      datum: { type: "inline", data: walletDatumToData(p.datum) },
     }),
   ];
 }

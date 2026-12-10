@@ -19,7 +19,6 @@ import {
   slotStart,
   walletConfigToData,
   walletDepositParts,
-  walletMintParts,
 } from "@contracts-library/meshjs";
 import { deserializeAddress, deserializeDatum, output, type UTxO } from "@meshsdk/core";
 import {
@@ -41,6 +40,7 @@ import {
 } from "./datum.js";
 import {
   agentPayParts,
+  agentWalletMintParts,
   agentWalletDatum,
   assertEscrowDatum,
   assertPolicy,
@@ -210,6 +210,7 @@ export async function runScenario(
       seedUtxo: configSeed,
       applyAuth: ownerKey,
       networkId: net,
+      minUtxoLovelace: 3n * ADA,
       datum: {
         current: walletConfigToData({ members: [agent.keyHash], threshold: 1 }),
         next: null,
@@ -260,6 +261,7 @@ export async function runScenario(
       seedUtxo: policySeed,
       applyAuth: ownerKey,
       networkId: net,
+      minUtxoLovelace: 4n * ADA,
       datum: policyDatum,
     }),
   );
@@ -304,7 +306,8 @@ export async function runScenario(
   const mintHash = await submit(
     chain,
     owner,
-    walletMintParts({
+    agentWalletMintParts({
+      lovelace: 3n * ADA,
       script: walletScript,
       walletTokenName: WALLET_TOKEN_NAME,
       seedUtxo: walletSeed,
