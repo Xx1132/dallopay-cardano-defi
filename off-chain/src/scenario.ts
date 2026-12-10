@@ -155,7 +155,8 @@ export async function runScenario(
   };
   const record = (s: Step) => {
     result.steps.push(s);
-    log(s.rejected ? `  ✓ rejected: ${s.step}` : `  ✓ ${s.step}${s.txHash ? ` ${s.txHash}` : ""}`);
+    log(s.rejected ? `  ✓ rejected: ${s.step}
+      reason: ${s.rejected.slice(0, 400)}` : `  ✓ ${s.step}${s.txHash ? ` ${s.txHash}` : ""}`);
     opts.onProgress?.(result);
   };
   const lower = async () => slotStart(chain.builder(), (await chain.now()) - t.margin);

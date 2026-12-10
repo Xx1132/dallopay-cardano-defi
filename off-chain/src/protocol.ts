@@ -247,13 +247,17 @@ export function lockEscrowParts(p: {
   script: PlutusScript;
   datum: EscrowDatum;
   networkId?: 0 | 1;
+  /** Ada locked with the stream (its minimum ada); at least MIN_ESCROW_LOVELACE. */
+  lovelace?: bigint;
 }): PartEntry[] {
+  const lovelace = p.lovelace ?? 3_500_000n;
+  if (lovelace < MIN_ESCROW_LOVELACE) throw new Error("an escrow must hold at least 2 ADA");
   const [asset] = p.datum.schedule.vesting;
   return [
     output({
       address: scriptAddress(p.script, p.networkId ?? 0),
       value: {
-        lovelace: MIN_ESCROW_LOVELACE,
+        lovelace,
         [streamedUnit(p.datum.schedule)]: asset.total,
       },
       datum: { type: "inline", data: escrowDatumToData(p.datum) },

@@ -71,7 +71,8 @@ export function loadEnv(): ChainEnv {
 // ------------------------------------------------------------- providers
 
 function describeError(err: unknown): string {
-  const e = err as { response?: { data?: unknown }; message?: unknown };
+  const e = err as { response?: { data?: unknown }; message?: unknown; code?: unknown };
+  if (typeof e?.code === "string") return `${e.code}: ${String(e.message ?? "")}`;
   if (e?.response?.data !== undefined) {
     const d = e.response.data;
     return typeof d === "string" ? d : JSON.stringify(d);
