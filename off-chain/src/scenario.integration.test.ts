@@ -35,6 +35,12 @@ describe.skipIf(!devnet)("DalloPay scenario on a Yaci devnet", () => {
         "Agent pays 100 tDUSD more today (300 > 250 daily limit)",
       ]);
       expect(submitted.length).toBeGreaterThanOrEqual(17);
+      // Each attack is refused by the spend-policy script itself (the withdraw-0
+      // redeemer), not by some unrelated build error.
+      for (const s of rejected) {
+        expect(s.rejected).toMatch(/EVALUATION_FAILED/);
+        expect(s.rejected).toContain("Reward[0] failed");
+      }
     },
     15 * 60_000,
   );
