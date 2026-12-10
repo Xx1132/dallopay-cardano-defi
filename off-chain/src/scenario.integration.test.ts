@@ -1,7 +1,8 @@
 /**
  * End-to-end: the whole DalloPay scenario against a Yaci DevKit devnet.
- * `just test` starts the devnet and sets INDEXER_URL; without it this test
- * skips (and `CARDANO_INIT_REQUIRE_DEVNET=1` turns the skip into a failure).
+ * `just test` runs the off-chain suite twice: first without a devnet (this test
+ * skips), then inside devnet/scripts/devnet-test.sh with INDEXER_URL set, where
+ * `CARDANO_INIT_REQUIRE_DEVNET=1` makes a missing devnet a failure.
  */
 
 import { MeshWallet } from "@meshsdk/core";
@@ -10,9 +11,6 @@ import { connect, loadEnv, topUp } from "./chain.js";
 import { DEVNET_TIMING, roleAccounts, runScenario } from "./scenario.js";
 
 const devnet = Boolean(process.env.INDEXER_URL?.trim());
-if (!devnet && process.env.CARDANO_INIT_REQUIRE_DEVNET?.trim()) {
-  throw new Error("CARDANO_INIT_REQUIRE_DEVNET is set but no INDEXER_URL was given.");
-}
 
 describe.skipIf(!devnet)("DalloPay scenario on a Yaci devnet", () => {
   it(
