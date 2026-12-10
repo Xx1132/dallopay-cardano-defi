@@ -276,7 +276,10 @@ export async function submit(
   for (const s of signers) signed = await s.wallet.signTx(signed, true);
   let hash: string;
   try {
-    hash = await chain.provider.submitTx(signed);
+    // Submitting through the wallet clears the UTxO cache that Mesh v2 shares
+    // between the wallet, the builder and the provider; a direct provider
+    // submit leaves spent inputs in it for the next build.
+    hash = await payer.wallet.submitTx(signed);
   } catch (err) {
     throw new Error(`submit failed: ${describeError(err)}`);
   }

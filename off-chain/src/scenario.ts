@@ -112,7 +112,7 @@ export interface Step {
 export interface ScenarioResult {
   network: string;
   accounts: Record<string, { address: string; keyHash: string }>;
-  scripts: Record<string, { hash: string; address?: string; note: string }>;
+  scripts: Record<string, { hash: string; address?: string; note: string; tx?: string }>;
   stablecoin: { policyId: string; assetName: string; unit: string; decimals: number };
   policy: Record<string, string | string[]>;
   steps: Step[];
@@ -177,9 +177,7 @@ export async function runScenario(
   const unit = unitOf(stablePolicy, STABLECOIN_NAME);
   result.stablecoin = { policyId: stablePolicy, assetName: STABLECOIN_NAME, unit, decimals: 6 };
   result.scripts.test_stablecoin = { hash: stablePolicy, note: "Minting policy (issuer-signed test token tDUSD)" };
-  record({
-    step: "Mint 1,000,000 tDUSD (test stablecoin)",
-    txHash: await submit(
+  const mintStableHash = await submit(
       chain,
       owner,
       mintStablecoinParts({
@@ -189,8 +187,9 @@ export async function runScenario(
         issuerKeyHash: owner.keyHash,
         to: owner.address,
       }),
-    ),
-  });
+  );
+  result.scripts.test_stablecoin.tx = mintStableHash;
+  record({ step: "Mint 1,000,000 tDUSD (test stablecoin)", txHash: mintStableHash });
 
   // 3. Wallet config settings (ContractsLibrary settings): the agent's session key.
   const configSeed = await firstUtxo(owner);
@@ -223,6 +222,7 @@ export async function runScenario(
     hash: hashOf(configScript),
     address: configAddress,
     note: "ContractsLibrary Settings: WalletConfig (agent session keys, 1-of-1)",
+    tx: configHash,
   };
   record({ step: "Launch wallet-config Settings (session key = agent)", txHash: configHash });
 
@@ -268,6 +268,7 @@ export async function runScenario(
     hash: hashOf(policyScript),
     address: policyAddress,
     note: "DalloPay policy_settings (library settings + typed AgentSpendPolicy)",
+    tx: policyLaunch,
   };
   record({ step: "Launch AgentSpendPolicy Settings (100/payment, 250/day)", txHash: policyLaunch });
 
@@ -314,6 +315,8 @@ export async function runScenario(
     }),
   );
   let walletUtxo = await outputAt(chain, mintHash, walletAddress);
+  result.scripts.agent_wallet.tx = mintHash;
+  result.scripts.agent_spend_policy.tx = mintHash;
   record({ step: "Mint agent smart wallet + register spend-policy script", txHash: mintHash });
 
   // 6. Deposit 1,000 tDUSD and 10 ada into the wallet.
@@ -431,6 +434,7 @@ export async function runScenario(
   };
 
   const streamA = await newStream(300n * TDUSD, "Lock stream A: 300 tDUSD to payee, 1% fee");
+  result.scripts.stream_escrow.tx = streamA.utxo.input.txHash;
   const streamB = await newStream(200n * TDUSD, "Lock stream B: 200 tDUSD milestone escrow");
   const streamC = await newStream(100n * TDUSD, "Lock stream C: 100 tDUSD (to be refunded)");
 
@@ -488,7 +492,8 @@ export async function runScenario(
       script: policyScript,
       settingsUtxo: policyUtxo,
       datum: { current: policyDatum.current, next: agentSpendPolicyToData(raised), nextApply },
-      validFrom: Math.max(nextApply, await lower()),
+      // A slot start at or after next_apply (the validator compares the bound).
+      validFrom: slotStart(chain.builder(), Math.max(nextApply + 1000, await lower())),
       applyAuth: ownerKey,
     }),
   );
