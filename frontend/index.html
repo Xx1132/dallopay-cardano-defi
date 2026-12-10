@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DalloPay Cardano · Preprod dashboard</title>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="mark">D</span>
+        <div>
+          <h1>DalloPay <span>Cardano</span></h1>
+          <p>Agent spend-policy smart wallet · streaming split settlement · Preprod</p>
+        </div>
+      </div>
+      <form class="provider" autocomplete="off">
+        <label>Provider
+          <select id="kind">
+            <option value="koios">Koios (no key needed)</option>
+            <option value="blockfrost">Blockfrost</option>
+          </select>
+        </label>
+        <label>API key<input id="key" type="password" spellcheck="false" /></label>
+        <button id="connect" type="submit">Connect</button>
+      </form>
+    </header>
+    <p id="status" class="status">Starting…</p>
+    <main id="cards" class="grid"></main>
+    <footer>Read-only: the dashboard only reads public chain data through the provider you choose. Your key stays in this browser.</footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

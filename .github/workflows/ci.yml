@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: just build && just test (Yaci DevKit devnet required)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Aiken, just and Yaci DevKit
+        run: |
+          npm install -g --allow-scripts=@aiken-lang/aikup @aiken-lang/aikup @bloxbean/yaci-devkit@0.12
+          aikup install v1.1.24
+          echo "$HOME/.aiken/bin" >> "$GITHUB_PATH"
+          sudo apt-get update && sudo apt-get install -y just
+      - name: just build
+        run: just build
+      - name: just test
+        env:
+          CARDANO_INIT_REQUIRE_DEVNET: "1"
+        run: just test
+      - name: Frontend build
+        run: just frontend-build
+
+  scaffold:
+    name: Initial commit (pristine cardano-init) passes just test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check out the first commit
+        run: git checkout "$(git rev-list --max-parents=0 HEAD)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Aiken, just and Yaci DevKit
+        run: |
+          npm install -g --allow-scripts=@aiken-lang/aikup @aiken-lang/aikup @bloxbean/yaci-devkit@0.12
+          aikup install v1.1.24
+          echo "$HOME/.aiken/bin" >> "$GITHUB_PATH"
+          sudo apt-get update && sudo apt-get install -y just
+      - name: just test
+        env:
+          CARDANO_INIT_REQUIRE_DEVNET: "1"
+        run: just test

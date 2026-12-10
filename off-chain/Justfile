@@ -1,4 +1,4 @@
-# Off-chain component (MeshJS) — GiftCard
+# Off-chain component (MeshJS): DalloPay agent wallet and streaming escrow
 # Part of dallopay-cardano-defi
 #
 # @meshsdk/core is pinned exactly in package.json. Since 1.9.2, MeshWallet
@@ -23,20 +23,18 @@ build: _install
 test: _install
     @npm run --silent test
 
-# Status: show the loaded blueprint and whether the env is ready for txs.
-dev: _install
-    npm run start
+# Accounts and balances on CARDANO_NETWORK.
+status: _install
+    npx tsx src/cli.ts status
 
-# Create a gift card: mint a token and lock <lovelace> at the script address.
-# Submits to the local devnet if one is running (INDEXER_URL in ../.env), else
-# to Demeter (needs DEMETER_API_KEY). Needs MNEMONIC either way — see
-# .env.example.
-create token lovelace: _install
-    npx tsx src/cli.ts create {{token}} {{lovelace}}
+# Full scenario on CARDANO_NETWORK; writes ../deployments/<network>.json.
+deploy: _install
+    npm run --silent bundle-blueprint
+    npx tsx src/cli.ts deploy
 
-# Redeem the gift card produced by the create transaction <txhash>.
-redeem txhash: _install
-    npx tsx src/cli.ts redeem {{txhash}}
+# Throwaway deployer wallet in .env.local (prints only its address).
+new-wallet: _install
+    node scripts/new-wallet.mjs
 
 clean:
     @rm -rf node_modules dist

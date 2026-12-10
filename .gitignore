@@ -23,3 +23,9 @@ off-chain/.env
 # OS
 .DS_Store
 Thumbs.db
+
+# Frontend build output and local deployer secrets
+frontend/dist/
+.env.local
+*.local
+on-chain/plutus.json

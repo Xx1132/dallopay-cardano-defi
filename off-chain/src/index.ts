@@ -1,9 +1,9 @@
-// Library entry point. Re-exports the framework-agnostic core so the package
-// can be imported from a backend or a frontend:
-//
-//   import { GiftCardContract, getGiftCardValidators } from "dallopay-cardano-defi-off-chain";
-//
-// Node-only helpers (reading the blueprint from disk, building a wallet from
-// environment variables) live behind the "dallopay-cardano-defi-off-chain/node"
-// subpath so they never reach a browser bundle.
-export * from "./contract.js";
+/**
+ * DalloPay Cardano off-chain library: datum codecs, script instances and
+ * transaction parts for the agent spend-policy smart wallet and the streaming
+ * split-settlement escrow.
+ */
+
+export * from "./datum.js";
+export * from "./protocol.js";
+export * from "./scripts.js";
