@@ -194,7 +194,7 @@ function contractsCard() {
     .map(
       ([name, v]) => `<tr><td><b>${name}</b><div class="muted small">${esc(v.note)}</div></td>
       <td><code>${short(v.hash, 10, 8)}</code></td>
-      <td>${v.address ? link("address", v.address, short(v.address, 14, 8)) : link("tokenPolicy", v.hash)}</td></tr>`,
+      <td>${v.address ? link("address", v.address, short(v.address, 14, 8)) : link("tokenPolicy", v.hash, "token policy")}</td></tr>`,
     )
     .join("");
   return `<section class="card wide"><header><h2>Deployed scripts</h2><span class="pill">${esc(deployment!.network)}</span></header>
@@ -206,7 +206,7 @@ function historyCard() {
     .map(
       (s, i) => `<li class="${s.rejected ? "rejected" : ""}"><span class="n">${i + 1}</span>
         <div><b>${esc(s.step)}</b>${s.detail ? ` <span class="muted">· ${esc(s.detail)}</span>` : ""}
-        <div class="small">${s.txHash ? link("transaction", s.txHash, s.txHash) : `<span class="tag bad">rejected by the validators</span> <span class="muted">${esc(short(s.rejected ?? "", 120, 0))}</span>`}</div></div></li>`,
+        <div class="small">${s.txHash ? link("transaction", s.txHash, s.txHash) : `<span class="tag bad">rejected by the validators</span> <span class="muted">${esc((s.rejected ?? "").split("\n")[0])}</span>`}</div></div></li>`,
     )
     .join("");
   return `<section class="card wide"><header><h2>Deployment walkthrough</h2>

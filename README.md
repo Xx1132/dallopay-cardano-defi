@@ -28,9 +28,45 @@ written in Aiken, in a project scaffolded with
 
 ## Preprod deployment
 
-Deployment in progress; this table is filled from `deployments/preprod.json`
-once the scenario has run on Preprod.
+Deployed on **Cardano Preprod** by `just deploy` on 2026-12-10.
+Full record: [`deployments/preprod.json`](deployments/preprod.json).
 
+| Component | Script hash / Policy ID | Address | Created in | Note |
+|-----------|-------------------------|---------|-----------|------|
+| Agent smart wallet (ContractsLibrary Smart Wallet) | `a0d74bb62e1036ca9b5a30d15f6ff8fe0c3bea9ce9158b92cd49f9cc` | [`addr_test1wzsdwjak…xzgg24`](https://preprod.cardanoscan.io/address/addr_test1wzsdwjak9cgrdj5mtgcdzhm0lrlqcwl2nn53tzuje4ylnnqxzgg24) | [`8788e48b5a…`](https://preprod.cardanoscan.io/transaction/8788e48b5ad9f2fedf4a15e35d2f512e73c804b4ff0554aea47867ac8a316d22) | Script hash = wallet NFT policy id |
+| Spend-policy script (withdraw-0) | `442c41def49c60249a903d3492403a07683e75d9bf2016a4323d9e1f` | [`stake_test17pzzcsw…trh2qt`](https://preprod.cardanoscan.io/address/stake_test17pzzcsw77jwxqfy6jq7nfyjq8grks0n4mxljq94yxg7eu8ctrh2qt) | [`8788e48b5a…`](https://preprod.cardanoscan.io/transaction/8788e48b5ad9f2fedf4a15e35d2f512e73c804b4ff0554aea47867ac8a316d22) | Script hash; address is its stake address |
+| Wallet-config Settings (ContractsLibrary) | `6092ede01f4cfc0efbe0509f5c5d70850142a06f909ab689a473d502` | [`addr_test1wpsf9m0q…k5f5kx`](https://preprod.cardanoscan.io/address/addr_test1wpsf9m0qrax0crhmupgf7hzawzzszs4qd7gf4d5f53ea2qsk5f5kx) | [`ae912f3cbe…`](https://preprod.cardanoscan.io/transaction/ae912f3cbe5072017287932e9195fd4c77dc74eb16b7118271efa1f8a06df3d0) | Script hash = settings NFT policy id |
+| AgentSpendPolicy Settings (DalloPay typed) | `7c0100a50dccf088a41a12212e93815b84f4d4cba947ff389b5202d7` | [`addr_test1wp7qzq99…l8hrt9`](https://preprod.cardanoscan.io/address/addr_test1wp7qzq99phx0pz9yrgfzzt5ns9dcfax5ew550lecndfq94cl8hrt9) | [`a5d3d7443c…`](https://preprod.cardanoscan.io/transaction/a5d3d7443c15627044054864fb5bacb8f2795bcc4518132a17e079aebec98bb6) | Script hash = settings NFT policy id |
+| Streaming escrow | `ccfcee45edabec49b5ef3c47f23774ba04b450c6efeced4a355aa2b5` | [`addr_test1wrx0emj9…g4nvs4`](https://preprod.cardanoscan.io/address/addr_test1wrx0emj9ak47cjd4au7y0u3hwjaqfdzscmh7em22x4d29dgg4nvs4) | [`23f6dc8eec…`](https://preprod.cardanoscan.io/transaction/23f6dc8eec3f0f2e366e6f4b9cf0daff9f138a21b50c0ecb900d101428236c3d) | Script hash |
+| Test stablecoin tDUSD | `b19612036c0250d96311971d1fdded913a2905de2d1999a241a7421a` |  | [`bfbc7ba56a…`](https://preprod.cardanoscan.io/transaction/bfbc7ba56a0a1a29e9969bc4e2417136ebc5c6f8ff36b2745a302264a0444670) | Policy id |
+
+Stablecoin unit: `b19612036c0250d96311971d1fdded913a2905de2d1999a241a7421a7444555344` (tDUSD, 6 decimals).
+
+<details>
+<summary>Every transaction of the Preprod scenario</summary>
+
+1. Fund agent and payee with test ada: [`dcd2a09c2cf473a3ce5ab8965359f9bb3a7feb1ac289f96a12432fba9e858aeb`](https://preprod.cardanoscan.io/transaction/dcd2a09c2cf473a3ce5ab8965359f9bb3a7feb1ac289f96a12432fba9e858aeb)
+2. Mint 1,000,000 tDUSD (test stablecoin): [`bfbc7ba56a0a1a29e9969bc4e2417136ebc5c6f8ff36b2745a302264a0444670`](https://preprod.cardanoscan.io/transaction/bfbc7ba56a0a1a29e9969bc4e2417136ebc5c6f8ff36b2745a302264a0444670)
+3. Launch wallet-config Settings (session key = agent): [`ae912f3cbe5072017287932e9195fd4c77dc74eb16b7118271efa1f8a06df3d0`](https://preprod.cardanoscan.io/transaction/ae912f3cbe5072017287932e9195fd4c77dc74eb16b7118271efa1f8a06df3d0)
+4. Launch AgentSpendPolicy Settings (100/payment, 250/day): [`a5d3d7443c15627044054864fb5bacb8f2795bcc4518132a17e079aebec98bb6`](https://preprod.cardanoscan.io/transaction/a5d3d7443c15627044054864fb5bacb8f2795bcc4518132a17e079aebec98bb6)
+5. Mint agent smart wallet + register spend-policy script: [`8788e48b5ad9f2fedf4a15e35d2f512e73c804b4ff0554aea47867ac8a316d22`](https://preprod.cardanoscan.io/transaction/8788e48b5ad9f2fedf4a15e35d2f512e73c804b4ff0554aea47867ac8a316d22)
+6. Deposit 1,000 tDUSD + 10 ADA into the agent wallet: [`d821fcbc97d6fe018dece094b69800f9b9da14db79e22cfc25fe3162f003865e`](https://preprod.cardanoscan.io/transaction/d821fcbc97d6fe018dece094b69800f9b9da14db79e22cfc25fe3162f003865e)
+7. Agent pays merchant 100 tDUSD (session key, within limits): [`3f01dd59e0f181074760b43615b69e72f89ffc48c21969088ef3788f5022aa9b`](https://preprod.cardanoscan.io/transaction/3f01dd59e0f181074760b43615b69e72f89ffc48c21969088ef3788f5022aa9b)
+8. Agent pays 150 tDUSD (over the 100 per-payment limit): rejected by the validators (not submitted)
+9. Agent pays an address that is not allow-listed: rejected by the validators (not submitted)
+10. Agent pays merchant another 100 tDUSD (200/250 today): [`fbe273be98c1314b20e7bb1cbae36fb298743d01766290542d84de0f8ad037ea`](https://preprod.cardanoscan.io/transaction/fbe273be98c1314b20e7bb1cbae36fb298743d01766290542d84de0f8ad037ea)
+11. Agent pays 100 tDUSD more today (300 > 250 daily limit): rejected by the validators (not submitted)
+12. Owner proposes 150/payment, 400/day (time-locked by the settings apply delay): [`22709e9b6d2452562cffd5e73101f0efb7c99231065900655e6fc4a6cb8f8aec`](https://preprod.cardanoscan.io/transaction/22709e9b6d2452562cffd5e73101f0efb7c99231065900655e6fc4a6cb8f8aec)
+13. Lock stream A: 300 tDUSD to payee, 1% fee: [`23f6dc8eec3f0f2e366e6f4b9cf0daff9f138a21b50c0ecb900d101428236c3d`](https://preprod.cardanoscan.io/transaction/23f6dc8eec3f0f2e366e6f4b9cf0daff9f138a21b50c0ecb900d101428236c3d)
+14. Lock stream B: 200 tDUSD milestone escrow: [`6b657cacf4ccf74b3d811e406e4ad22ab5529ff155f6c907e7a4e751d1ee218e`](https://preprod.cardanoscan.io/transaction/6b657cacf4ccf74b3d811e406e4ad22ab5529ff155f6c907e7a4e751d1ee218e)
+15. Lock stream C: 100 tDUSD (to be refunded): [`fa222c327353cb7edbaf62867304945b24b0ac0480719c87f37b084a2b2dc188`](https://preprod.cardanoscan.io/transaction/fa222c327353cb7edbaf62867304945b24b0ac0480719c87f37b084a2b2dc188)
+16. Payer settles milestone B early (everything to payee, 1% fee): [`4cd1562bf65137f36ff2c4c18c5a2e1cf3cb48049880ba27104c312827c0ecd9`](https://preprod.cardanoscan.io/transaction/4cd1562bf65137f36ff2c4c18c5a2e1cf3cb48049880ba27104c312827c0ecd9)
+17. Payee claims the vested part of stream A (split with fee): [`8ea064c3b3a23a0c975bf87708e755c2e6033a1a7d7d9c8a357e9116e0ece659`](https://preprod.cardanoscan.io/transaction/8ea064c3b3a23a0c975bf87708e755c2e6033a1a7d7d9c8a357e9116e0ece659)
+18. Payer and payee stop stream C (vested to payee, rest refunded): [`7a5d737a40a9e0064950794b9f51a7fdfe09084c2c2e09e750c5db40c2e6eded`](https://preprod.cardanoscan.io/transaction/7a5d737a40a9e0064950794b9f51a7fdfe09084c2c2e09e750c5db40c2e6eded)
+19. Owner applies the new policy after the delay: [`76de67bd73343c6f9ed9956b58226ba33e4b5938a157d92253b10790208476d2`](https://preprod.cardanoscan.io/transaction/76de67bd73343c6f9ed9956b58226ba33e4b5938a157d92253b10790208476d2)
+20. Agent pays 150 tDUSD under the applied policy (350/400 today): [`ca0ac30c2f870a33f1fc0cd68c2da9593f52886ed419c73cb4617b09905d58eb`](https://preprod.cardanoscan.io/transaction/ca0ac30c2f870a33f1fc0cd68c2da9593f52886ed419c73cb4617b09905d58eb)
+
+</details>
 ## Run it
 
 ```bash
@@ -39,8 +75,9 @@ just frontend
 
 Opens the dashboard at <http://localhost:5173>. It reads the live Preprod state
 of the deployment above: Koios works without a key, or choose Blockfrost and
-paste your Preprod project id. The page only reads public chain data; the key
-stays in your browser.
+paste your Preprod project id. The page only reads public chain data. Chain
+requests go through the local Vite server (Koios does not answer cross-origin
+browser requests), which forwards them, with your key, to that provider only.
 
 Everything else:
 

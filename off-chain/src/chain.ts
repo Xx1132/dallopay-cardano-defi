@@ -178,9 +178,12 @@ export async function connect(env = loadEnv()): Promise<Chain> {
   } else {
     const token = process.env.KOIOS_API_KEY?.trim();
     const koiosNet = env.network === "mainnet" ? "api" : env.network;
+    // Without a token, construct with the network alone: Mesh sends an empty
+    // "Bearer" header otherwise, Koios refuses it, and the provider swallows the
+    // error as an empty result.
     provider = token
       ? new KoiosProvider(koiosNet, token)
-      : new KoiosProvider(`https://${koiosNet}.koios.rest/api/v1`);
+      : new (KoiosProvider as unknown as new (n: string) => KoiosProvider)(koiosNet);
   }
 
   const chain: Chain = {

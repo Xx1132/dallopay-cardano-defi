@@ -29,10 +29,10 @@ export interface Tip {
   height: number;
 }
 
-const koiosBase = (n: ProviderConfig["network"]) =>
-  `https://${n === "mainnet" ? "api" : n}.koios.rest/api/v1`;
-const blockfrostBase = (n: ProviderConfig["network"]) =>
-  `https://cardano-${n}.blockfrost.io/api/v0`;
+// Relayed by the Vite dev/preview server (see vite.config.ts): Koios does
+// not answer cross-origin browser requests.
+const koiosBase = (n: ProviderConfig["network"]) => `/api/koios/${n}`;
+const blockfrostBase = (n: ProviderConfig["network"]) => `/api/blockfrost/${n}`;
 
 async function json(url: string, init: RequestInit): Promise<unknown> {
   const res = await fetch(url, init);
