@@ -1,5 +1,7 @@
 # DalloPay Cardano
 
+[![CI](https://github.com/Xx1132/dallopay-cardano-defi/actions/workflows/ci.yml/badge.svg)](https://github.com/Xx1132/dallopay-cardano-defi/actions/workflows/ci.yml)
+
 **Non-custodial stablecoin payments for people and AI agents, on Cardano.**
 
 DalloPay Cardano lets an owner hand a spending allowance to an agent without
