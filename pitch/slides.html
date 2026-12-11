@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DalloPay on Cardano · pitch</title>
+<!-- Source of pitch/dallopay-cardano-pitch.pdf (16:9, one slide per page). -->
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: #e8ecf6; background: #0b1020; }
+  .s { width: 1280px; height: 720px; padding: 64px 80px; page-break-after: always; position: relative; overflow: hidden;
+       background: radial-gradient(900px 500px at 85% 10%, rgba(47,107,255,.18), transparent 60%), #0b1020; }
+  .s:last-child { page-break-after: auto; }
+  .k { color: #4f8cff; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
+  h1 { font-size: 64px; margin: 18px 0 10px; letter-spacing: -.03em; line-height: 1.05; }
+  h2 { font-size: 42px; margin: 14px 0 26px; letter-spacing: -.02em; }
+  p, li { font-size: 22px; line-height: 1.45; color: #c8d1e8; }
+  ul { padding-left: 26px; margin: 0; }
+  li { margin: 8px 0; }
+  b, strong { color: #fff; }
+  .muted { color: #93a0bd; }
+  .grid { display: grid; gap: 22px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); }
+  .card { background: #121a2e; border: 1px solid #22304f; border-radius: 18px; padding: 24px 26px; }
+  .card h3 { margin: 0 0 10px; font-size: 22px; }
+  .card p, .card li { font-size: 18px; margin: 4px 0; }
+  .big { font-size: 56px; font-weight: 800; color: #fff; letter-spacing: -.02em; }
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 30px; display: flex; justify-content: space-between; font-size: 14px; color: #6f7da0; }
+  .mark { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; font-weight: 800; font-size: 28px;
+          background: linear-gradient(135deg,#2f6bff,#19c6a7); color: #fff; vertical-align: middle; margin-right: 14px; }
+  .flow { display: flex; align-items: center; gap: 14px; font-size: 19px; }
+  .box { border: 1px solid #2f4473; background: #10182b; border-radius: 12px; padding: 14px 16px; text-align: center; min-width: 170px; }
+  .arrow { color: #4f8cff; font-size: 26px; }
+  table { border-collapse: collapse; width: 100%; font-size: 18px; }
+  td, th { border-bottom: 1px solid #22304f; padding: 10px 8px; text-align: left; vertical-align: top; }
+  th { color: #93a0bd; font-weight: 500; }
+  code { font-family: "Cascadia Code", ui-monospace, monospace; font-size: .85em; color: #c8d3ee; }
+  .tag { display: inline-block; font-size: 14px; border-radius: 999px; padding: 3px 10px; background: rgba(51,196,141,.15); color: #33c48d; }
+  .tag.plan { background: rgba(242,184,75,.15); color: #f2b84b; }
+</style>
+</head>
+<body>
+
+<section class="s">
+  <div class="k">Cardano DevX Hackathon</div>
+  <h1><span class="mark">D</span>DalloPay on Cardano</h1>
+  <p style="font-size:28px;max-width:960px">Non-custodial stablecoin payments for people and AI agents:
+    an on-chain <b>spend policy</b> and <b>kill switch</b> for agent wallets, and
+    <b>streaming, milestone settlement</b> with a protocol fee on every release.</p>
+  <div class="grid g3" style="margin-top:40px">
+    <div class="card"><h3>Agent Spend Policy</h3><p>Per-payment / per-day limits, ada budget, recipient allow list, time-locked changes</p></div>
+    <div class="card"><h3>Kill Switch</h3><p>Owner closes the agent wallet in one transaction, no delay</p></div>
+    <div class="card"><h3>Streaming Settlement</h3><p>Linear vesting, early milestone settle, fair refund, 1% fee split</p></div>
+  </div>
+  <div class="foot"><span>Hyunwook Jung · DalloPay · Solo Builder</span><span>github.com/Xx1132/dallopay-cardano-defi</span></div>
+</section>
+
+<section class="s">
+  <div class="k">1 · Problem</div>
+  <h2>Agents can pay. Owners cannot bound them, and payees wait.</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Giving an AI agent a key = giving it the money</h3>
+      <ul><li>Off-chain spending caps live in the agent's own software</li>
+      <li>One bug or prompt injection drains the wallet</li>
+      <li>Revoking access means moving every fund by hand</li></ul></div>
+    <div class="card"><h3>Paying for work is all-or-nothing</h3>
+      <ul><li>Freelancers and agents are paid at the end, or paid up front and hope</li>
+      <li>Milestones are trust, not code</li>
+      <li>Platforms take their cut with no on-chain record</li></ul></div>
+  </div>
+  <p style="margin-top:30px">Cardano's eUTxO model can enforce both on-chain, per transaction, without a custodian.</p>
+  <div class="foot"><span>DalloPay on Cardano</span><span>2</span></div>
+</section>
+
+<section class="s">
+  <div class="k">2 · Already running</div>
+  <h2>dallopay.com: a live non-custodial payment service</h2>
+  <div class="grid g2">
+    <div class="card"><h3>In production today</h3>
+      <ul><li>Payment links, transfers and swaps for USDC / USDT</li>
+      <li>Base, Ethereum, Solana, Tron and more networks</li>
+      <li>Users keep their own keys (embedded smart wallets)</li>
+      <li>Escrowed marketplace checkout on Base</li></ul></div>
+    <div class="card"><h3>Built for AI agents</h3>
+      <ul><li>MCP server: an agent prepares a payment, the owner approves it</li>
+      <li>x402 (HTTP 402) payment terms on payment links</li>
+      <li>Hash-chained audit log per payment request</li></ul></div>
+  </div>
+  <p class="muted" style="margin-top:26px">The Cardano modules are not connected to dallopay.com yet; connecting them is the mainnet step (slide 7).</p>
+  <div class="foot"><span>DalloPay on Cardano</span><span>3</span></div>
+</section>
+
+<section class="s">
+  <div class="k">3 · Cardano modules</div>
+  <h2>Composed from ContractsLibrary, enforced in Aiken</h2>
+  <div class="flow" style="margin:6px 0 26px">
+    <div class="box">Owner<br><span class="muted">admin · Settings</span></div><span class="arrow">→</span>
+    <div class="box">Smart Wallet<br><span class="muted">ContractsLibrary</span></div><span class="arrow">→</span>
+    <div class="box"><code>agent_spend_policy</code><br><span class="muted">withdraw-0, every spend</span></div><span class="arrow">→</span>
+    <div class="box">Allow-listed<br>merchant</div>
+  </div>
+  <div class="flow" style="margin:0 0 30px">
+    <div class="box">Payer</div><span class="arrow">→</span>
+    <div class="box"><code>stream_escrow</code><br><span class="muted">Linear Vesting</span></div><span class="arrow">→</span>
+    <div class="box">Payee share</div><span class="arrow">+</span>
+    <div class="box">Treasury fee</div>
+  </div>
+  <table>
+    <tr><th>Defense</th><th>How</th></tr>
+    <tr><td>Double satisfaction</td><td>one escrow input per tx; every payout tagged with its input's <code>OutputReference</code></td></tr>
+    <tr><td>Limits &amp; recipients</td><td>per payment, per period counter in the wallet datum, allow list, no hidden outflows</td></tr>
+    <tr><td>Kill switch &amp; time-lock</td><td>admin <code>Close</code> (instant); policy changes Propose → delay → Apply</td></tr>
+  </table>
+  <div class="foot"><span>77 unit + 3 property Aiken tests · devnet E2E in CI</span><span>4</span></div>
+</section>
+
+<section class="s">
+  <div class="k">4 · Revenue model</div>
+  <h2>A protocol fee on every settlement</h2>
+  <div class="grid g3">
+    <div class="card"><div class="big">1%</div><p>fee on each escrow release in the demo; set per stream (<code>fee_bps</code>), capped on-chain at 10%</p></div>
+    <div class="card"><div class="big">≤10%</div><p>hard cap in the validator: no fee setting can take more; the fee is floored in the payee's favour</p></div>
+    <div class="card"><div class="big">1 tx</div><p>payee share and treasury fee leave in the same transaction, both tagged to the escrow</p></div>
+  </div>
+  <ul style="margin-top:30px">
+    <li><b>Settlement fee</b> on streams and milestones (agent subscriptions, freelancer milestones, B2B retainers)</li>
+    <li><b>Merchant plans</b> as on dallopay.com today (per-payment pricing and a Pro plan), extended to Cardano stablecoins</li>
+  </ul>
+  <div class="foot"><span>DalloPay on Cardano</span><span>5</span></div>
+</section>
+
+<section class="s">
+  <div class="k">5 · Proof on Preprod</div>
+  <h2>20 steps, all on-chain and on cardanoscan</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Agent wallet</h3>
+      <ul><li>Agent pays 100 → 100 → 150 tDUSD within limits <span class="tag">submitted</span></li>
+      <li>Over per-payment, unlisted recipient, over daily limit <span class="tag" style="background:rgba(240,106,106,.15);color:#f06a6a">rejected by the validator</span></li>
+      <li>Owner proposes 150/400 → applies after the delay</li></ul></div>
+    <div class="card"><h3>Streaming escrow</h3>
+      <ul><li>Three streams locked, 1% fee</li>
+      <li>Milestone settled early, vested part claimed, stream stopped with a fair refund</li>
+      <li>Fee paid to the treasury on every release</li></ul></div>
+  </div>
+  <p style="margin-top:24px">Try it: the dashboard's wallet-free <b>simulator</b> explains every check, and a <b>CIP-30</b> wallet (Lace, Eternl, Vespr) can submit a real Plutus transaction against the deployed wallet.</p>
+  <div class="foot"><span>deployments/preprod.json · README "Preprod deployment"</span><span>6</span></div>
+</section>
+
+<section class="s">
+  <div class="k">6 · Mainnet roadmap</div>
+  <h2>From Preprod to a paid product</h2>
+  <table>
+    <tr><th style="width:26%">Step</th><th>What</th><th style="width:14%">Status</th></tr>
+    <tr><td>Preprod protocol</td><td>validators, off-chain builders, devnet E2E, dashboard, simulator</td><td><span class="tag">done</span></td></tr>
+    <tr><td>Audit</td><td>third-party review of <code>agent_spend_policy</code> and <code>stream_escrow</code> before real funds</td><td><span class="tag plan">next</span></td></tr>
+    <tr><td>Mainnet deploy</td><td>same scripts with a real Cardano stablecoin (no contract change)</td><td><span class="tag plan">planned</span></td></tr>
+    <tr><td>dallopay.com rail</td><td>Cardano smart wallets and streams behind existing payment links and agent (MCP) tools</td><td><span class="tag plan">planned</span></td></tr>
+    <tr><td>Agent controls</td><td>pause without closing (admin <code>UpdatePermissions</code> deny-all spender)</td><td><span class="tag plan">planned</span></td></tr>
+  </table>
+  <p style="margin-top:28px">Ask: mainnet support to fund the audit and launch on dallopay.com.</p>
+  <div class="foot"><span>Hyunwook Jung · github.com/Xx1132 · dallopay.com</span><span>7</span></div>
+</section>
+
+</body>
+</html>

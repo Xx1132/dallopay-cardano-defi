@@ -100,3 +100,4 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .sim-log { font-size: 12px; color: var(--muted); padding-left: 18px; margin: 12px 0 0; display: grid; gap: 4px; max-height: 180px; overflow: auto; }
 [hidden]{display:none!important}
 .wallet-pick img { vertical-align: -4px; margin-right: 4px; border-radius: 4px; }
+fieldset { align-content: start; }

@@ -4,6 +4,14 @@
 
 **Non-custodial stablecoin payments for people and AI agents, on Cardano.**
 
+**[Pitch deck (PDF)](pitch/dallopay-cardano-pitch.pdf)** · [Preprod deployment](#preprod-deployment) · [Security model](#security-model) · [Team](#team)
+
+| Wallet-free simulator | Kill switch | Live Preprod dashboard |
+|---|---|---|
+| ![Agent spend-policy simulator: a third payment refused by the daily limit, with the Aiken test that proves it](docs/screenshots/simulator-agent-policy.png) | ![Kill switch: the owner closes the wallet and the next agent payment is refused](docs/screenshots/simulator-kill-switch.png) | ![Live dashboard reading the deployed contracts on Preprod](docs/screenshots/live-dashboard.png) |
+
+![Streaming escrow simulator: a claim split between payee and treasury](docs/screenshots/simulator-escrow.png)
+
 Not just a spending cap. Four things in one protocol:
 
 1. **Agent spend policy**: per-payment and per-day stablecoin limits, an ada
@@ -102,11 +110,31 @@ Opens <http://localhost:5173> with two tabs. **Try it** is a wallet-free
 simulator: it re-states the validators' checks in the browser (agent
 payments, daily rollover, the kill switch, escrow claim / settle / refund)
 and names the attack test behind every refusal; the chain stays the
-authority. **Live on Preprod** is the dashboard: it reads the live Preprod state
+authority. Below it, **Connect a Cardano wallet** (Lace, Eternl, Vespr on
+Preprod, with faucet test ada) builds a real ContractsLibrary `Deposit`
+into the deployed agent wallet, evaluates the Plutus script, and your
+wallet signs and submits it. **Live on Preprod** is the dashboard: it reads the live Preprod state
 of the deployment above: Koios works without a key, or choose Blockfrost and
 paste your Preprod project id. The page only reads public chain data. Chain
 requests go through the local Vite server (Koios does not answer cross-origin
 browser requests), which forwards them, with your key, to that provider only.
+
+### Host the dashboard
+
+`just frontend-build` writes a static site to `frontend/dist`.
+
+- **Cloudflare Pages** (recommended): root directory `frontend`, build
+  command `npm run build`, output directory `dist`. Pages also deploys
+  `frontend/functions/`, the relay the live tab uses (Koios does not answer
+  cross-origin requests). Or upload by hand:
+  `npx wrangler pages deploy frontend/dist` run from `frontend/` so the
+  `functions/` folder is picked up.
+- **Vercel / any static host**: the simulator and the CIP-30 deposit work
+  as-is (with Blockfrost); the live tab needs the relay, which is Cloudflare
+  Pages only.
+
+Visitors paste their own Blockfrost (or Demeter, through its Blockfrost-
+compatible URL) preprod key in the page header; it stays in their browser.
 
 Everything else:
 
@@ -125,6 +153,26 @@ Yaci DevKit does not run, the devnet test skips and CI runs it).
 `npx cardano-init doctor` checks all of them.
 
 ## Architecture
+
+How the Cardano modules sit next to the payment rail DalloPay already runs
+(dashed: planned, not connected today):
+
+```mermaid
+flowchart LR
+  subgraph Live["dallopay.com (live, EVM / Solana / Tron)"]
+    L[Payment links · transfers · swaps]
+    MCP[MCP + x402 agent endpoints]
+  end
+  subgraph Cardano["DalloPay on Cardano (this repo, Preprod)"]
+    W[Agent smart wallet + spend policy]
+    E[Streaming escrow, fee split]
+  end
+  MCP -. prepare payment, owner approves .-> W
+  L -. pay link settles as a stream .-> E
+  E -- protocol fee --> T[(DalloPay treasury)]
+```
+
+Inside the Cardano modules:
 
 ```mermaid
 flowchart LR
@@ -188,10 +236,13 @@ Each guard is enforced on-chain and covered by a test of the attack it stops.
 | Zero and negative amounts | an agent payment moves a positive amount out; the counter records exactly what left; a release is positive; a stream total, limits, period and fee are positive or non-negative | `agent_paying_nothing_fails`, `agent_with_negative_outflow_fails`, `agent_counter_credited_below_payment_fails`, `claim_releasing_nothing_fails`, `claim_with_continuation_gaining_tokens_fails`, `settle_with_nothing_locked_fails`, `datum_with_zero_or_negative_total_is_malformed`, `datum_with_negative_fee_is_malformed`, `policy_with_zero_or_negative_limits_is_rejected` |
 | Fee rounding (1%) | the fee is floored, so the payee is never short-changed; the treasury loses < 1 base unit (0.000001 tDUSD) per release, and a release below 100 units at 1% carries no fee. Dust claims to dodge it cost ~0.2 ADA in tx fees each, far more than they save. Paying less than the floored fee fails | `claim_shaving_one_unit_off_the_floored_fee_fails`, `claim_one_unit_above_fee_threshold_pays_the_fee`, `claim_dust_release_rounds_fee_down_to_zero` (documents the bound), property `prop_fee_rounding_loses_less_than_one_unit` |
 | Fair split | fee floored and at most 10%; payee never paid more than has vested | properties `prop_fee_split_conserves_value`, `prop_refund_split_is_fair` |
+| Double satisfaction on every action | the one-escrow-per-transaction rule and the payout tag hold for `Settle` and `Refund` too; payouts tagged for another escrow do not count | `settle_double_satisfaction_with_second_escrow_fails`, `refund_double_satisfaction_with_second_escrow_fails`, `settle_with_payouts_tagged_for_another_escrow_fails` |
+| Early recovery and redeemer swaps | `Recover` only after `recovery_time`; a payer cannot pass a `Claim`; a datum whose payer address differs from the locker is malformed, so a refund cannot be redirected | `recover_long_before_recovery_time_fails`, `claim_signed_by_payer_instead_of_payee_fails`, `refund_with_rewritten_payer_address_in_datum_fails` |
+| Settings time-lock | spend-policy and session-key changes go Propose → `apply_delay` → Apply (ContractsLibrary Settings); only a valid `AgentSpendPolicy` can be proposed | `policy_data_of_another_shape_fails`, devnet E2E "Owner applies the new policy after the delay" |
 
 ## Tests
 
-- **On-chain** (`just test-on-chain`): 71 unit tests (happy paths and the
+- **On-chain** (`just test-on-chain`): 77 unit tests (happy paths and the
   attacks above) and 3 property tests with
   [aiken-lang/fuzz](https://github.com/aiken-lang/fuzz).
 - **Off-chain** (`just test-off-chain`): datum round-trips through CBOR,
@@ -212,8 +263,10 @@ Each guard is enforced on-chain and covered by a test of the attack it stops.
 ```
 on-chain/     Aiken: validators/ (entry points) and lib/dallopay/ (logic, tests)
 off-chain/    MeshJS: datum codecs, script instances, transaction parts, scenario, CLI
-frontend/     Vite app: wallet-free simulator + read-only Preprod dashboard;
-              functions/ is the Cloudflare Pages relay for a hosted build
+frontend/     Vite app: wallet-free simulator, CIP-30 Deposit, read-only Preprod
+              dashboard; functions/ is the Cloudflare Pages relay for a hosted build
+docs/         README screenshots
+pitch/        Pitch deck (slides.html is the source of the PDF)
 devnet/       Yaci DevKit lifecycle for the E2E test
 blueprint/    CIP-57 blueprint produced by the Aiken build
 deployments/  What `just deploy` created on Preprod (script hashes, tx hashes)
@@ -233,9 +286,9 @@ spec/         Protocol specification
 
 ## Team
 
-| Member | Role | Links |
-|--------|------|-------|
-| Hyunwook Jung | Founder of DalloPay; designed the protocol and wrote the Aiken validators, the MeshJS off-chain code, the devnet E2E and the dashboard | GitHub [Xx1132](https://github.com/Xx1132) · [dallopay.com](https://dallopay.com) |
+| Member | Role | Contact |
+|--------|------|---------|
+| **Hyunwook Jung** | DalloPay, Solo Builder: protocol design, Aiken validators, MeshJS off-chain code, devnet E2E, dashboard and simulator | GitHub [@Xx1132](https://github.com/Xx1132) · [dallopay.com](https://dallopay.com) |
 
 ## License
 
