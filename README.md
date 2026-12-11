@@ -133,8 +133,10 @@ browser requests), which forwards them, with your key, to that provider only.
   as-is (with Blockfrost); the live tab needs the relay, which is Cloudflare
   Pages only.
 
-Visitors paste their own Blockfrost (or Demeter, through its Blockfrost-
-compatible URL) preprod key in the page header; it stays in their browser.
+In the page, visitors use Koios (no key) or paste their own Blockfrost
+preprod project id in the header; it stays in their browser. Demeter keys
+are for the CLI (`DEMETER_API_KEY` in `off-chain/.env.local`, see
+`.env.example`).
 
 Everything else:
 
