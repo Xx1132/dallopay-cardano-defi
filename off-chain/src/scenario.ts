@@ -17,6 +17,7 @@ import {
   type SettingsDatum,
   type SettingsParams,
   slotStart,
+  walletCloseParts,
   walletConfigToData,
   walletDepositParts,
 } from "@contracts-library/meshjs";
@@ -123,6 +124,12 @@ export interface ScenarioOptions {
   log?: (s: string) => void;
   /** Run the devnet-only `Recover` path (waits past a recovery time). */
   recover?: boolean;
+  /**
+   * End with the kill switch: the owner closes the agent wallet (admin-only
+   * `Close`, no settings delay) and a further agent payment is refused. Off
+   * on Preprod so the deployed wallet stays readable by the dashboard.
+   */
+  killSwitch?: boolean;
   /** Called after each step so a deployment record survives a later failure. */
   onProgress?: (r: ScenarioResult) => void;
 }
@@ -505,7 +512,31 @@ export async function runScenario(
   record({ step: "Owner applies the new policy after the delay", txHash: applyHash });
   await pay(150n * TDUSD, "Agent pays 150 tDUSD under the applied policy (350/400 today)", raised);
 
-  // 11. Devnet only: a stream past its recovery time is recovered by the payer.
+  // 11. Kill switch: the owner (wallet admin) closes the agent wallet at once.
+  // `Close` needs only the admin's signature and no settings delay; it burns
+  // the wallet NFT, returns the funds to the owner and unregisters the
+  // spend-policy script. The agent has nothing left to spend from.
+  if (opts.killSwitch) {
+    const stalePay = await payParts(10n * TDUSD, merchant.address, raised);
+    const killHash = await submit(
+      chain,
+      owner,
+      walletCloseParts({
+        script: walletScript,
+        walletTokenName: WALLET_TOKEN_NAME,
+        walletUtxo,
+        admin: ownerKey,
+        deregisterScripts: [spender],
+      }),
+    );
+    record({
+      step: "Kill switch: owner closes the agent wallet (admin only, no delay); funds return to the owner",
+      txHash: killHash,
+    });
+    await reject("Agent pays 10 tDUSD after the kill switch", stalePay);
+  }
+
+  // 12. Devnet only: a stream past its recovery time is recovered by the payer.
   if (opts.recover) {
     const streamD = await newStream(50n * TDUSD, "Lock stream D: 50 tDUSD (to be recovered)", 5_000, 5_000);
     await waitUntil(chain, streamD.datum.schedule.recoveryTime + t.margin + 1000);
