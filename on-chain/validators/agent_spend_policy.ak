@@ -9,7 +9,7 @@
 
 use cardano/address.{Credential, Script}
 use cardano/assets.{AssetName, PolicyId}
-use cardano/certificate.{Certificate, RegisterCredential}
+use cardano/certificate.{Certificate, RegisterCredential, UnregisterCredential}
 use cardano/transaction.{Input, Output, Transaction, placeholder}
 use contracts_library/settings/types.{SettingsDatum} as settings_types
 use contracts_library/smart_wallet/types.{WalletDatum} as wallet_types
@@ -401,4 +401,108 @@ test initial_state_must_be_zero() {
   spend_policy.initial_state_valid(SpendState(0, 0)) && !spend_policy.initial_state_valid(
     SpendState(day, 10),
   )
+}
+
+// ---- zero and negative amounts
+
+test agent_with_negative_outflow_fails() fail {
+  // The "payment" puts stablecoin into the wallet (token_out = -50): a spend
+  // must move a positive amount out, so it cannot be used to rewrite the
+  // counter or move ada for free.
+  let tx =
+    with_wallet(
+      pay_tx(),
+      SpendState(0, 0),
+      wallet_output(8500000, 1050, SpendState(day, 0)),
+      [kit.plain_output(kit.key_address(kit.merchant_key), assets.from_lovelace(1500000)), agent_change()],
+    )
+  withdraw(tx)
+}
+
+test agent_counter_credited_below_payment_fails() fail {
+  // 100 leave the wallet but the counter records 1: under-reporting the
+  // payment would let later payments exceed the daily limit.
+  let tx =
+    with_wallet(
+      pay_tx(),
+      SpendState(0, 0),
+      wallet_output(8500000, 900, SpendState(day, 1)),
+      [merchant_payout(1500000, 100), agent_change()],
+    )
+  withdraw(tx)
+}
+
+test policy_with_zero_or_negative_limits_is_rejected() {
+  and {
+    !spend_policy.policy_valid(AgentSpendPolicy { ..policy(), per_payment_limit: 0 }),
+    !spend_policy.policy_valid(
+      AgentSpendPolicy { ..policy(), per_payment_limit: -100, period_limit: -100 },
+    ),
+    !spend_policy.policy_valid(AgentSpendPolicy { ..policy(), period_ms: 0 }),
+    !spend_policy.policy_valid(AgentSpendPolicy { ..policy(), period_ms: -day }),
+    !spend_policy.policy_valid(AgentSpendPolicy { ..policy(), max_lovelace_outflow: -1 }),
+  }
+}
+
+// ---- kill switch: the owner closes the wallet at once
+//
+// The owner is the wallet's `admin`. `Close` needs only the admin's signature
+// (no settings delay): it burns the wallet NFT, releases the funds and
+// unregisters the spend-policy script. Every later agent payment has no wallet
+// to spend from.
+
+fn closed_wallet_tx() -> Transaction {
+  Transaction {
+    ..placeholder,
+    inputs: [kit.input(kit.ref(kit.tx_a, 0), wallet_output(10000000, 650, SpendState(day, 350)))],
+    outputs: [kit.plain_output(kit.key_address(kit.owner_key), kit.stable(10000000, 650))],
+    mint: assets.from_asset(kit.wallet_hash, kit.wallet_token, -1),
+    certificates: [UnregisterCredential { credential: Script(kit.spender_hash), refund: Never }],
+    extra_signatories: [kit.owner_key],
+  }
+}
+
+fn publish(certificate: Certificate, tx: Transaction) -> Bool {
+  agent_spend_policy.publish(
+    Script(kit.wallet_hash),
+    kit.wallet_token,
+    kit.settings_policy,
+    kit.settings_token,
+    Void,
+    certificate,
+    tx,
+  )
+}
+
+test kill_switch_close_unregisters_spend_policy() {
+  publish(
+    UnregisterCredential { credential: Script(kit.spender_hash), refund: Never },
+    closed_wallet_tx(),
+  )
+}
+
+test spend_policy_refuses_unregistering_while_wallet_lives() fail {
+  // The agent cannot drop its own limits: unregistering is accepted only when
+  // the script leaves the wallet (wallet closed or script removed).
+  let tx =
+    Transaction {
+      ..pay_tx(),
+      certificates: [UnregisterCredential { credential: Script(kit.spender_hash), refund: Never }],
+    }
+  publish(
+    UnregisterCredential { credential: Script(kit.spender_hash), refund: Never },
+    tx,
+  )
+}
+
+test agent_payment_after_kill_switch_fails() fail {
+  // After `Close` there is no wallet UTxO carrying the NFT: the agent's
+  // payment has no state to read and the spend-policy script fails.
+  let tx =
+    Transaction {
+      ..pay_tx(),
+      inputs: [kit.input(kit.ref(kit.tx_a, 1), agent_change())],
+      outputs: [merchant_payout(1500000, 100), agent_change()],
+    }
+  withdraw(tx)
 }

@@ -485,3 +485,104 @@ test datum_with_payee_address_not_matching_beneficiary_is_malformed() {
     EscrowDatum { ..escrow_datum(), payee: kit.key_address(kit.intruder_key) },
   )
 }
+
+// ---- zero and negative amounts
+
+test claim_releasing_nothing_fails() fail {
+  // The continuation keeps all 1000: a zero release is not a claim.
+  let tx =
+    Transaction {
+      ..claim_tx(),
+      outputs: [escrow_output(escrow_datum(), 2000000, 1000)],
+    }
+  spend(tx, Claim)
+}
+
+test claim_with_continuation_gaining_tokens_fails() fail {
+  // A negative release (the continuation holds more than the input) cannot
+  // turn the split around.
+  let tx =
+    Transaction {
+      ..claim_tx(),
+      outputs: [escrow_output(escrow_datum(), 2000000, 1100)],
+    }
+  spend(tx, Claim)
+}
+
+test settle_with_nothing_locked_fails() fail {
+  let tx =
+    Transaction {
+      ..settle_tx(),
+      inputs: [escrow_input(escrow_datum(), 0)],
+      outputs: [],
+    }
+  spend(tx, Settle)
+}
+
+test datum_with_zero_or_negative_total_is_malformed() {
+  let with_total =
+    fn(total) {
+      EscrowDatum {
+        ..escrow_datum(),
+        schedule: VestingDatum {
+          ..schedule(),
+          vesting: [VestedAsset { policy: kit.stable_policy, name: kit.stable_name, total }],
+        },
+      }
+    }
+  !escrow.datum_well_formed(with_total(0)) && !escrow.datum_well_formed(
+    with_total(-1000),
+  )
+}
+
+test datum_with_negative_fee_is_malformed() {
+  !escrow.datum_well_formed(EscrowDatum { ..escrow_datum(), fee_bps: -100 })
+}
+
+// ---- fee rounding (1% fee)
+//
+// The fee is floored (the payee is never paid less than its share), so a
+// release under 100 units at 100 bps carries no fee. That loses less than one
+// base unit (0.000001 tDUSD) per release, while each release costs a
+// transaction fee of roughly 0.2 ADA: splitting a stream into dust claims to
+// dodge the fee costs far more than it saves. What cannot happen is paying
+// less than the floored fee (below) or a fee above the cap (`max_fee_bps`).
+
+test claim_dust_release_rounds_fee_down_to_zero() {
+  let tx =
+    Transaction {
+      ..claim_tx(),
+      outputs: [
+        escrow_output(escrow_datum(), 2000000, 901),
+        payout(kit.payee_key, 99),
+      ],
+    }
+  spend(tx, Claim)
+}
+
+test claim_shaving_one_unit_off_the_floored_fee_fails() fail {
+  // 500 released: the fee is 5; paying 4 (and 496 to the payee) fails.
+  let tx =
+    Transaction {
+      ..claim_tx(),
+      outputs: [
+        escrow_output(escrow_datum(), 2000000, 500),
+        payout(kit.payee_key, 496),
+        payout(kit.fee_key, 4),
+      ],
+    }
+  spend(tx, Claim)
+}
+
+test claim_one_unit_above_fee_threshold_pays_the_fee() fail {
+  // 100 released at 100 bps: the fee is exactly 1 and must be paid.
+  let tx =
+    Transaction {
+      ..claim_tx(),
+      outputs: [
+        escrow_output(escrow_datum(), 2000000, 900),
+        payout(kit.payee_key, 100),
+      ],
+    }
+  spend(tx, Claim)
+}

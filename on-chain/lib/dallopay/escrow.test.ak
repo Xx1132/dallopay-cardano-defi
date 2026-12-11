@@ -64,3 +64,15 @@ test prop_refund_split_is_fair(
     claimed + to_payee <= vested || to_payee == 0,
   }
 }
+
+/// Flooring the fee loses strictly less than one base unit per release:
+/// `fee <= released * bps / 10000 < fee + 1`.
+test prop_fee_rounding_loses_less_than_one_unit(
+  (released, bps) via fuzz.both(fuzz.int_between(1, 1000000000), fuzz.int_between(0, max_fee_bps)),
+) {
+  let (_, fee) = escrow.fee_split(released, bps)
+  and {
+    fee * 10000 <= released * bps,
+    released * bps < ( fee + 1 ) * 10000,
+  }
+}
