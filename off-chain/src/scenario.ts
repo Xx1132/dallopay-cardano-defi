@@ -29,6 +29,7 @@ import {
   outputAt,
   submit,
   tryBuild,
+  trySubmit,
   waitUntil,
 } from "./chain.js";
 import {
@@ -533,7 +534,11 @@ export async function runScenario(
       step: "Kill switch: owner closes the agent wallet (admin only, no delay); funds return to the owner",
       txHash: killHash,
     });
-    await reject("Agent pays 10 tDUSD after the kill switch", stalePay);
+    // A local build still trusts the spent wallet UTxO, so submit it: the
+    // ledger must refuse a payment from a wallet that no longer exists.
+    const after = await trySubmit(chain, agent, stalePay);
+    if (after === null) throw new Error("Expected the chain to reject: Agent pays 10 tDUSD after the kill switch");
+    record({ step: "Agent pays 10 tDUSD after the kill switch", rejected: after.slice(0, 240) });
   }
 
   // 12. Devnet only: a stream past its recovery time is recovered by the payer.

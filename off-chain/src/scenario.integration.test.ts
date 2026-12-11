@@ -40,7 +40,7 @@ describe.skipIf(!devnet)("DalloPay scenario on a Yaci devnet", () => {
       // Each attack is refused by the spend-policy script itself (the withdraw-0
       // redeemer), not by some unrelated build error.
       // The kill switch closed the wallet: the agent's payment spends a UTxO
-      // that no longer exists, so the build fails before any script runs.
+      // that no longer exists, so the ledger refuses it on submission.
       const limits = rejected.filter((s) => !s.step.includes("kill switch"));
       expect(limits).toHaveLength(3);
       for (const s of limits) {

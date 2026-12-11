@@ -291,6 +291,23 @@ export async function submit(
   return hash;
 }
 
+/**
+ * Build, sign and submit `parts`; resolves to the rejection reason, or null if
+ * the chain accepted it. For attacks that a local build cannot see (an input
+ * that was already spent), only the ledger's answer counts.
+ */
+export async function trySubmit(chain: Chain, payer: Account, parts: PartsInput) {
+  try {
+    const utxos = await payer.wallet.getUtxos();
+    const { tx } = await chain.builder().build(parts, { payer: { changeAddress: payer.address, utxos } });
+    const signed = await payer.wallet.signTx(tx, true);
+    await payer.wallet.submitTx(signed);
+    return null;
+  } catch (err) {
+    return describeError(err);
+  }
+}
+
 /** Build `parts` without submitting; resolves to the rejection reason, if any. */
 export async function tryBuild(chain: Chain, payer: Account, parts: PartsInput) {
   try {
