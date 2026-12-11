@@ -4,7 +4,7 @@
 
 **Non-custodial stablecoin payments for people and AI agents, on Cardano.**
 
-**[Pitch deck (PDF)](pitch/dallopay-cardano-pitch.pdf)** · [Preprod deployment](#preprod-deployment) · [Security model](#security-model) · [Team](#team)
+**[Live App](https://dallopay-cardano.pages.dev)** · **[Pitch deck (PDF)](pitch/dallopay-cardano-pitch.pdf)** · [Preprod deployment](#preprod-deployment) · [Security model](#security-model) · [Team](#team)
 
 | Wallet-free simulator | Kill switch | Live Preprod dashboard |
 |---|---|---|
@@ -102,6 +102,8 @@ Stablecoin unit: `b19612036c0250d96311971d1fdded913a2905de2d1999a241a7421a744455
 </details>
 ## Run it
 
+Hosted live demo: <https://dallopay-cardano.pages.dev>
+
 ```bash
 just frontend
 ```
@@ -126,9 +128,9 @@ browser requests), which forwards them, with your key, to that provider only.
 - **Cloudflare Pages** (recommended): root directory `frontend`, build
   command `npm run build`, output directory `dist`. Pages also deploys
   `frontend/functions/`, the relay the live tab uses (Koios does not answer
-  cross-origin requests). Or upload by hand:
-  `npx wrangler pages deploy frontend/dist` run from `frontend/` so the
-  `functions/` folder is picked up.
+  cross-origin requests). Or upload by hand from `frontend/`:
+  `npx wrangler pages deploy dist --project-name dallopay-cardano`, so the
+  `functions/` folder is picked up. The hosted demo above is this project.
 - **Vercel / any static host**: the simulator and the CIP-30 deposit work
   as-is (with Blockfrost); the live tab needs the relay, which is Cloudflare
   Pages only.

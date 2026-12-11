@@ -26,6 +26,7 @@ Thumbs.db
 
 # Frontend build output and local deployer secrets
 frontend/dist/
+.wrangler/
 .env.local
 *.local
 on-chain/plutus.json
