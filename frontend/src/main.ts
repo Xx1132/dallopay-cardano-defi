@@ -1,6 +1,7 @@
 import "./style.css";
 import { ChainReader, type ProviderConfig, type Tip, type Utxo } from "./chain";
 import * as decode from "./decode";
+import { mountSimulator } from "./simulator";
 
 // ------------------------------------------------------------ deployment
 
@@ -215,7 +216,21 @@ function historyCard() {
 
 // ------------------------------------------------------------------ boot
 
+function views() {
+  const show = () => {
+    const live = location.hash === "#live";
+    $("#try").hidden = live;
+    $("#live").hidden = !live;
+    $("#tab-try").setAttribute("aria-selected", String(!live));
+    $("#tab-live").setAttribute("aria-selected", String(live));
+  };
+  window.addEventListener("hashchange", show);
+  show();
+}
+
 function boot() {
+  views();
+  mountSimulator($("#sim-agent"), $("#sim-escrow"));
   const cfg = loadConfig();
   const kind = $<HTMLSelectElement>("#kind");
   const key = $<HTMLInputElement>("#key");

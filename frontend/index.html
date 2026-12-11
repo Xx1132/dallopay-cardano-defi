@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DalloPay Cardano · Preprod dashboard</title>
+    <title>DalloPay Cardano · simulator and Preprod dashboard</title>
   </head>
   <body>
     <header class="top">
@@ -25,9 +25,22 @@
         <button id="connect" type="submit">Connect</button>
       </form>
     </header>
-    <p id="status" class="status">Starting…</p>
-    <main id="cards" class="grid"></main>
-    <footer>Read-only: the dashboard only reads public chain data through the provider you choose. Your key is kept in this browser and sent only to that provider, through the local dev server.</footer>
+    <nav class="tabs" role="tablist">
+      <a href="#try" role="tab" id="tab-try">Try it · no wallet</a>
+      <a href="#live" role="tab" id="tab-live">Live on Preprod</a>
+    </nav>
+    <section id="try" class="view">
+      <p class="lead">Play the agent and the owner. Every check below is a condition the DalloPay validators enforce on-chain; each refusal names the Aiken attack test that proves it. Nothing here touches a chain or a wallet.</p>
+      <main class="grid">
+        <section class="card wide" id="sim-agent"></section>
+        <section class="card wide" id="sim-escrow"></section>
+      </main>
+    </section>
+    <section id="live" class="view" hidden>
+      <p id="status" class="status">Starting…</p>
+      <main id="cards" class="grid"></main>
+    </section>
+    <footer>The simulator runs in your browser and mirrors the validator rules; the chain is the authority. The live view only reads public chain data through the provider you choose; your key stays in this browser and is sent only to that provider, through this site's relay.</footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
