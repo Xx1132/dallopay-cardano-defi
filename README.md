@@ -4,6 +4,31 @@
 
 **Non-custodial stablecoin payments for people and AI agents, on Cardano.**
 
+Not just a spending cap. Four things in one protocol:
+
+1. **Agent spend policy**: per-payment and per-day stablecoin limits, an ada
+   budget and a recipient allow list, enforced on-chain on every payment; the
+   owner changes them only through a time-locked Propose → Apply.
+2. **Kill switch**: the owner stops an agent in one transaction, with no
+   delay: the wallet's admin `Close` burns the wallet NFT and returns the
+   funds. The agent cannot do the reverse (drop its own limits).
+3. **Streaming and milestone settlement with a protocol fee**: a payer
+   streams a stablecoin to a payee (linear vesting), settles a milestone
+   early or stops the stream with a fair split; every release pays the fee
+   (1% in the demo, capped at 10%) to the treasury.
+4. **Built by a team that already runs a payment rail**:
+   [dallopay.com](https://dallopay.com) is a live non-custodial stablecoin
+   payment service (payment links, transfers and swaps on Base, Ethereum,
+   Solana and Tron, with MCP and x402 endpoints where an AI agent prepares a
+   payment and the owner approves it).
+   This repository brings the agent-policy and settlement layer to Cardano;
+   connecting it to dallopay.com is the mainnet step (see *Roadmap*), it is
+   not connected today.
+
+**Try it without a wallet**: `just frontend`, then the *Try it* tab: play the
+agent and the owner, and see which on-chain check accepts or refuses each
+payment and release (each refusal names its Aiken attack test).
+
 DalloPay Cardano lets an owner hand a spending allowance to an agent without
 handing over the money, and lets a payer stream a stablecoin to a payee with
 the protocol fee split out on every release. Both are built by composing
@@ -73,7 +98,11 @@ Stablecoin unit: `b19612036c0250d96311971d1fdded913a2905de2d1999a241a7421a744455
 just frontend
 ```
 
-Opens the dashboard at <http://localhost:5173>. It reads the live Preprod state
+Opens <http://localhost:5173> with two tabs. **Try it** is a wallet-free
+simulator: it re-states the validators' checks in the browser (agent
+payments, daily rollover, the kill switch, escrow claim / settle / refund)
+and names the attack test behind every refusal; the chain stays the
+authority. **Live on Preprod** is the dashboard: it reads the live Preprod state
 of the deployment above: Koios works without a key, or choose Blockfrost and
 paste your Preprod project id. The page only reads public chain data. Chain
 requests go through the local Vite server (Koios does not answer cross-origin
@@ -142,7 +171,7 @@ flowchart LR
 
 The precise rules are in [`spec/dallopay.md`](spec/dallopay.md).
 
-## Security guards
+## Security model
 
 Each guard is enforced on-chain and covered by a test of the attack it stops.
 
@@ -155,20 +184,24 @@ Each guard is enforced on-chain and covered by a test of the attack it stops.
 | Datum integrity | inline datums only; continuation datum equal to the input's; policy read only from the genuine Settings NFT; typed settings values | `claim_from_datum_hash_input_fails`, `claim_continuation_with_rewritten_datum_fails`, `agent_with_policy_from_another_settings_token_fails`, `policy_data_of_another_shape_fails` |
 | Spend limits | per payment and per period; the counter cannot be reset or rewound | `agent_over_per_payment_limit_fails`, `agent_over_daily_limit_fails`, `agent_resetting_counter_fails`, `agent_rewinding_to_an_old_period_fails` |
 | Recipients and hidden outflows | stablecoin only to allow-listed addresses; no other tokens; no deposits, proposals or donations | `agent_paying_unlisted_recipient_fails`, `agent_paying_itself_fails`, `agent_moving_other_tokens_fails`, `agent_hiding_outflow_in_a_deposit_fails` |
+| Kill switch | owner (wallet admin) `Close`: admin signature only, no settings delay; wallet NFT burned; the spend-policy script unregisters only when it leaves the wallet, so the agent cannot drop its own limits | `kill_switch_close_unregisters_spend_policy`, `spend_policy_refuses_unregistering_while_wallet_lives`, `agent_payment_after_kill_switch_fails`; devnet E2E step "Agent pays 10 tDUSD after the kill switch" |
+| Zero and negative amounts | an agent payment moves a positive amount out; the counter records exactly what left; a release is positive; a stream total, limits, period and fee are positive or non-negative | `agent_paying_nothing_fails`, `agent_with_negative_outflow_fails`, `agent_counter_credited_below_payment_fails`, `claim_releasing_nothing_fails`, `claim_with_continuation_gaining_tokens_fails`, `settle_with_nothing_locked_fails`, `datum_with_zero_or_negative_total_is_malformed`, `datum_with_negative_fee_is_malformed`, `policy_with_zero_or_negative_limits_is_rejected` |
+| Fee rounding (1%) | the fee is floored, so the payee is never short-changed; the treasury loses < 1 base unit (0.000001 tDUSD) per release, and a release below 100 units at 1% carries no fee. Dust claims to dodge it cost ~0.2 ADA in tx fees each, far more than they save. Paying less than the floored fee fails | `claim_shaving_one_unit_off_the_floored_fee_fails`, `claim_one_unit_above_fee_threshold_pays_the_fee`, `claim_dust_release_rounds_fee_down_to_zero` (documents the bound), property `prop_fee_rounding_loses_less_than_one_unit` |
 | Fair split | fee floored and at most 10%; payee never paid more than has vested | properties `prop_fee_split_conserves_value`, `prop_refund_split_is_fair` |
 
 ## Tests
 
-- **On-chain** (`just test-on-chain`): 57 unit tests (happy paths and the
-  attacks above) and 2 property tests with
+- **On-chain** (`just test-on-chain`): 71 unit tests (happy paths and the
+  attacks above) and 3 property tests with
   [aiken-lang/fuzz](https://github.com/aiken-lang/fuzz).
 - **Off-chain** (`just test-off-chain`): datum round-trips through CBOR,
   escrow and policy arithmetic mirroring the validators, script derivation.
 - **Devnet E2E** (`just test-integration`): starts a Yaci DevKit devnet and
   runs the whole scenario: agent payments within limits, three payments the
   validators reject (over the per-payment limit, unlisted recipient, over the
-  daily limit), a policy change through Propose → Apply, and every escrow path
-  (Claim, Settle, Refund, Recover).
+  daily limit), a policy change through Propose → Apply, every escrow path
+  (Claim, Settle, Refund, Recover), and the kill switch: the owner closes the
+  wallet and a further agent payment is refused.
 - **CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs
   `just build` and `just test` with the devnet required, and separately checks
   that the first commit (the untouched `cardano-init` output) passes
@@ -179,16 +212,30 @@ Each guard is enforced on-chain and covered by a test of the attack it stops.
 ```
 on-chain/     Aiken: validators/ (entry points) and lib/dallopay/ (logic, tests)
 off-chain/    MeshJS: datum codecs, script instances, transaction parts, scenario, CLI
-frontend/     Vite dashboard (read-only; Koios or Blockfrost)
+frontend/     Vite app: wallet-free simulator + read-only Preprod dashboard;
+              functions/ is the Cloudflare Pages relay for a hosted build
 devnet/       Yaci DevKit lifecycle for the E2E test
 blueprint/    CIP-57 blueprint produced by the Aiken build
 deployments/  What `just deploy` created on Preprod (script hashes, tx hashes)
 spec/         Protocol specification
 ```
 
+## Roadmap
+
+- **Mainnet**: deploy the same scripts with a real stablecoin (USDM or
+  iUSD; the validators take any native token, no contract change), and a
+  third-party audit of the two DalloPay validators before real funds.
+- **dallopay.com rail**: offer the Cardano smart wallet and streaming escrow
+  behind dallopay.com's existing payment links and its agent endpoints
+  (MCP tools that prepare a payment for the owner to approve).
+- **Agent session controls**: a pause that keeps the wallet (an admin
+  `UpdatePermissions` that swaps in a deny-all spender), alongside `Close`.
+
 ## Team
 
-- **Hyunwook Jung**, DalloPay
+| Member | Role | Links |
+|--------|------|-------|
+| Hyunwook Jung | Founder of DalloPay; designed the protocol and wrote the Aiken validators, the MeshJS off-chain code, the devnet E2E and the dashboard | GitHub [Xx1132](https://github.com/Xx1132) · [dallopay.com](https://dallopay.com) |
 
 ## License
 

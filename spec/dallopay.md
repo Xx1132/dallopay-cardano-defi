@@ -118,6 +118,11 @@ datum is the spent input's `OutputReference`.
 5. Policy change: `Propose` (owner) → after `apply_delay` → `Apply` (owner).
 6. Escrow: lock (plain output with inline datum), then `Claim` / `Settle` /
    `Refund` / `Recover`.
+7. Kill switch (devnet E2E): the owner, as the wallet's `admin`, sends the
+   library `Close`: admin signature, wallet NFT burned, spend-policy script
+   unregistered (its `publish` accepts only because it leaves the wallet).
+   No settings delay applies. The remaining funds return to the owner and a
+   later agent payment has no wallet UTxO to spend.
 
 ## Invariants
 
@@ -132,3 +137,14 @@ datum is the spent input's `OutputReference`.
 - Every release pays the fee share to `fee_to`; neither share can be paid by
   an output that also settles another escrow.
 - An escrow output never drops below 2 ADA while it streams.
+- The owner can stop an agent at once: `Close` needs only the admin, while
+  the agent cannot remove its own limits (unregistering the spend-policy
+  script is refused while the wallet still lists it).
+- Amounts are positive: an agent payment moves at least one unit out of the
+  wallet, a release is positive, a stream's total is positive, limits and
+  the fee are non-negative and within their caps.
+- The fee is floored: the payee is never paid less than its share, and the
+  treasury loses strictly less than one base unit per release to rounding
+  (so a release under `10000 / fee_bps` units carries no fee). Splitting a
+  stream into such dust releases costs a transaction fee each, far more
+  than the fee avoided.
