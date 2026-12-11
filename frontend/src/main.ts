@@ -231,6 +231,16 @@ function views() {
 function boot() {
   views();
   mountSimulator($("#sim-agent"), $("#sim-escrow"));
+  // The CIP-30 transaction builder (Mesh) is large: load it only when asked.
+  const cip30 = $("#cip30");
+  cip30.innerHTML = `<header><h2>Real Preprod transaction with your wallet</h2><span class="pill">CIP-30 · smart wallet Deposit</span></header>
+    <p class="muted small">Connect Lace, Eternl or Vespr on Preprod and submit a real Plutus transaction against the deployed agent wallet.</p>
+    <div class="sim-actions"><button type="button" id="cip30-load">Connect a Cardano wallet</button></div>`;
+  $("#cip30-load").addEventListener("click", async () => {
+    ($("#cip30-load") as HTMLButtonElement).disabled = true;
+    const { mountDeposit } = await import("./deposit");
+    mountDeposit(cip30, deployment, loadConfig);
+  });
   const cfg = loadConfig();
   const kind = $<HTMLSelectElement>("#kind");
   const key = $<HTMLInputElement>("#key");

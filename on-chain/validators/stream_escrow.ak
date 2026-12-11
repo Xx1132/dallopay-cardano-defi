@@ -586,3 +586,72 @@ test claim_one_unit_above_fee_threshold_pays_the_fee() fail {
     }
   spend(tx, Claim)
 }
+
+// ---- double satisfaction on every action, expiry and redeemer swaps
+
+test settle_double_satisfaction_with_second_escrow_fails() fail {
+  // One set of payouts may not settle two escrows at once.
+  let tx =
+    Transaction {
+      ..settle_tx(),
+      inputs: [
+        escrow_input(escrow_datum(), 1000),
+        kit.input(kit.ref(kit.tx_b, 0), escrow_output(escrow_datum(), 2000000, 1000)),
+      ],
+    }
+  spend(tx, Settle)
+}
+
+test refund_double_satisfaction_with_second_escrow_fails() fail {
+  let tx =
+    Transaction {
+      ..refund_tx(),
+      inputs: [
+        escrow_input(escrow_datum(), 1000),
+        kit.input(kit.ref(kit.tx_b, 0), escrow_output(escrow_datum(), 2000000, 1000)),
+      ],
+    }
+  spend(tx, Refund)
+}
+
+test settle_with_payouts_tagged_for_another_escrow_fails() fail {
+  // Payouts carrying another input's reference do not count for this one.
+  let other = kit.ref(kit.tx_b, 0)
+  let tx =
+    Transaction {
+      ..settle_tx(),
+      outputs: [
+        kit.output(kit.key_address(kit.payee_key), kit.stable(1500000, 990), payout_tag(other)),
+        kit.output(kit.key_address(kit.fee_key), kit.stable(1500000, 10), payout_tag(other)),
+      ],
+    }
+  spend(tx, Settle)
+}
+
+test recover_long_before_recovery_time_fails() fail {
+  // Mid-stream (t=6000) the payer cannot take the funds back alone.
+  spend(recover_tx(6000), Recover)
+}
+
+test claim_signed_by_payer_instead_of_payee_fails() fail {
+  // The payer signing a Claim-shaped transaction does not satisfy Claim,
+  // which needs the payee.
+  spend(Transaction { ..claim_tx(), extra_signatories: [kit.payer_key] }, Claim)
+}
+
+test refund_with_rewritten_payer_address_in_datum_fails() fail {
+  // A datum whose payer address does not match the locker credential is
+  // malformed, so a refund cannot be redirected by editing the datum.
+  let rewritten = EscrowDatum { ..escrow_datum(), payer: kit.key_address(kit.intruder_key) }
+  let tx =
+    Transaction {
+      ..refund_tx(),
+      inputs: [escrow_input(rewritten, 1000)],
+      outputs: [
+        payout(kit.payee_key, 495),
+        payout(kit.fee_key, 5),
+        payout(kit.intruder_key, 500),
+      ],
+    }
+  stream_escrow.spend(Some(rewritten), Refund, own_ref(), tx)
+}

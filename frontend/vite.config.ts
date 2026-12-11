@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { nodePolyfills } from "vite-plugin-node-polyfills";
 
 // The dashboard reads ../deployments/<network>.json (written by `just deploy`).
 // Koios does not answer cross-origin browser requests, so the dev server
@@ -20,6 +21,9 @@ for (const n of networks) {
 }
 
 export default defineConfig({
+  // Mesh (CIP-30 transaction building) expects Buffer and friends.
+  plugins: [nodePolyfills({ include: ["buffer", "process", "util", "stream", "events", "crypto"], globals: { Buffer: true, process: true } })],
+  build: { target: "es2022", chunkSizeWarningLimit: 6000 },
   server: { port: 5173, fs: { allow: [".."] }, proxy },
   preview: { port: 4173, proxy },
 });
