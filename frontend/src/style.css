@@ -19,8 +19,8 @@ a:hover { text-decoration: underline; }
 code { font-family: ui-monospace, "Cascadia Code", monospace; font-size: 0.85em; color: #c8d3ee; }
 .top { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
 .brand { display: flex; gap: 14px; align-items: center; }
-.mark { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 22px;
-  background: linear-gradient(135deg, #2f6bff, #19c6a7); color: white; }
+/* The DalloPay app icon (dallopay.com brand master, public/dallopay-icon.svg). */
+.mark { width: 44px; height: 44px; display: block; flex: none; border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
 h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
 h1 span { color: var(--accent); }
 .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
