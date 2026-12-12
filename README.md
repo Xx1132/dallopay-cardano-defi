@@ -1,6 +1,15 @@
 # DalloPay Cardano
 
-[![CI](https://github.com/Xx1132/dallopay-cardano-defi/actions/workflows/ci.yml/badge.svg)](https://github.com/Xx1132/dallopay-cardano-defi/actions/workflows/ci.yml)
+**Not a hackathon toy: a non-custodial payment rail for AI agents, built to plug into [dallopay.com](https://dallopay.com), a stablecoin payment service already running in production.**
+**An agent pays through x402, an Aiken spend policy on Cardano allows or blocks every payment, and each settlement carries a 1% protocol fee: all of it working on Preprod today.**
+
+**[▶ Live App](https://dallopay-cardano.pages.dev)** · **[▶ 2-Min Demo Video](https://github.com/Xx1132/dallopay-cardano-defi/releases/download/v1.0.0/dallopay-cardano-demo.mp4)** · **[Pitch Deck (PDF)](pitch/dallopay-cardano-pitch.pdf)** · [Submission answers](SUBMISSION.md)
+
+| **80 on-chain tests** | **Live x402 `/api/agent-pay`** | **Preprod E2E verified** |
+|:---:|:---:|:---:|
+| 77 unit + 3 property tests in Aiken, 59 attack cases, all passing | `GET` → HTTP 402 terms · `POST` → the deployed policy allows (200) or blocks (403) | 20-step scenario, 17 transactions on Preprod ([record](deployments/preprod.json)) |
+
+[![CI](https://github.com/Xx1132/dallopay-cardano-defi/actions/workflows/ci.yml/badge.svg)](https://github.com/Xx1132/dallopay-cardano-defi/actions/workflows/ci.yml) · Connecting this rail to dallopay.com is the mainnet step ([Roadmap](#roadmap)); no customer funds before the audit.
 
 **Non-custodial stablecoin payments for people and AI agents, on Cardano.**
 
@@ -12,7 +21,7 @@
 > spend policy decides. Proven on Preprod, built for Cardano Mainnet (the
 > audit and the mainnet deploy are the next steps, see *Roadmap*).
 
-**[Live App](https://dallopay-cardano.pages.dev)** · **[Demo Video (2m)](https://github.com/Xx1132/dallopay-cardano-defi/releases/download/v1.0.0/dallopay-cardano-demo.mp4)** · **[Pitch deck (PDF)](pitch/dallopay-cardano-pitch.pdf)** · [Preprod deployment](#preprod-deployment) · [Security model](#security-model) · [Team](#team)
+[Preprod deployment](#preprod-deployment) · [Agent payment rail](#agent-payment-rail-x402) · [Security model](#security-model) · [Roadmap](#roadmap) · [Team](#team)
 
 [![DalloPay Cardano: the live demo's first screen: one line, the Preprod Live, 80 Aiken Tests and x402 Ready pills, and Run the demo](docs/screenshots/hero.png)](https://dallopay-cardano.pages.dev)
 
@@ -339,12 +348,15 @@ spec/         Protocol specification
 
 ## Roadmap
 
-- **Mainnet**: deploy the same scripts with a real stablecoin (USDM or
-  iUSD; the validators take any native token, no contract change), and a
-  third-party audit of the two DalloPay validators before real funds.
-- **dallopay.com rail**: offer the Cardano smart wallet and streaming escrow
-  behind dallopay.com's existing payment links and its agent endpoints
-  (MCP tools that prepare a payment for the owner to approve).
+- **Week 1, mainnet build**: deploy the same scripts on Cardano mainnet with
+  a real stablecoin (USDM or iUSD; the validators take any native token, no
+  contract change) and wire them into dallopay.com's merchant checkout: a
+  Cardano option on its payment links and its agent endpoints (MCP tools that
+  prepare a payment for the owner to approve, x402 terms). Run end to end on
+  DalloPay's own merchant account only, under small on-chain limits.
+- **Audit, then customers**: a third-party review of the two DalloPay
+  validators (`agent_spend_policy`, `stream_escrow`); no customer funds before
+  it, then dallopay.com merchants turn Cardano on.
 - **Agent session controls**: a pause that keeps the wallet (an admin
   `UpdatePermissions` that swaps in a deny-all spender), alongside `Close`.
 
