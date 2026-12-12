@@ -36,6 +36,11 @@
   code { font-family: "Cascadia Code", ui-monospace, monospace; font-size: .85em; color: #c8d3ee; }
   .tag { display: inline-block; font-size: 14px; border-radius: 999px; padding: 3px 10px; background: rgba(51,196,141,.15); color: #33c48d; }
   .tag.plan { background: rgba(242,184,75,.15); color: #f2b84b; }
+  .shots { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: start; }
+  .shot { display: block; width: 100%; border-radius: 14px; border: 1px solid #22304f; box-shadow: 0 14px 40px rgba(0,0,0,.4); }
+  .shot.main { height: auto; }
+  .shot-col { display: grid; gap: 18px; }
+  .shot-col .shot { height: 226px; object-fit: cover; object-position: top left; }
 </style>
 </head>
 <body>
@@ -56,6 +61,19 @@
 </section>
 
 <section class="s">
+  <div class="k">Live demo · dallopay-cardano.pages.dev</div>
+  <h2>Try it in the browser: no wallet, no key</h2>
+  <div class="shots">
+    <img class="shot main" src="../docs/screenshots/hero.png" alt="Demo first screen: proof badges and the Try Simulator and Live Preprod buttons">
+    <div class="shot-col">
+      <img class="shot" src="../docs/screenshots/simulator-agent-policy.png" alt="Agent payment blocked by the daily limit, with the Aiken test name">
+      <img class="shot" src="../docs/screenshots/simulator-escrow.png" alt="Escrow claim split between payee and treasury">
+    </div>
+  </div>
+  <div class="foot"><span>Daily-limit gauge · ALLOWED → BLOCKED BY AIKEN VALIDATOR · payee / treasury split bar</span><span>2</span></div>
+</section>
+
+<section class="s">
   <div class="k">1 · Problem</div>
   <h2>Agents can pay. Owners cannot bound them, and payees wait.</h2>
   <div class="grid g2">
@@ -69,7 +87,7 @@
       <li>Platforms take their cut with no on-chain record</li></ul></div>
   </div>
   <p style="margin-top:30px">Cardano's eUTxO model can enforce both on-chain, per transaction, without a custodian.</p>
-  <div class="foot"><span>DalloPay on Cardano</span><span>2</span></div>
+  <div class="foot"><span>DalloPay on Cardano</span><span>3</span></div>
 </section>
 
 <section class="s">
@@ -87,8 +105,8 @@
       <li>Hash-chained audit log per payment request</li>
       <li><b>On Cardano:</b> HTTP 402 terms → <code>POST /api/agent-pay</code> → the Aiken spend policy decides (live trace on the demo)</li></ul></div>
   </div>
-  <p class="muted" style="margin-top:26px">The Cardano modules are not connected to dallopay.com yet; connecting them is the mainnet step (slide 7).</p>
-  <div class="foot"><span>DalloPay on Cardano</span><span>3</span></div>
+  <p class="muted" style="margin-top:26px">The Cardano modules are not connected to dallopay.com yet; connecting them is the mainnet step (slide 8).</p>
+  <div class="foot"><span>DalloPay on Cardano</span><span>4</span></div>
 </section>
 
 <section class="s">
@@ -112,7 +130,7 @@
     <tr><td>Limits &amp; recipients</td><td>per payment, per period counter in the wallet datum, allow list, no hidden outflows</td></tr>
     <tr><td>Kill switch &amp; time-lock</td><td>admin <code>Close</code> (instant); policy changes Propose → delay → Apply</td></tr>
   </table>
-  <div class="foot"><span>77 unit + 3 property Aiken tests · devnet E2E in CI</span><span>4</span></div>
+  <div class="foot"><span>77 unit + 3 property Aiken tests · devnet E2E in CI</span><span>5</span></div>
 </section>
 
 <section class="s">
@@ -127,7 +145,7 @@
     <li><b>Settlement fee</b> on streams and milestones (agent subscriptions, freelancer milestones, B2B retainers)</li>
     <li><b>Merchant plans</b> as on dallopay.com today (per-payment pricing and a Pro plan), extended to Cardano stablecoins</li>
   </ul>
-  <div class="foot"><span>DalloPay on Cardano</span><span>5</span></div>
+  <div class="foot"><span>DalloPay on Cardano</span><span>6</span></div>
 </section>
 
 <section class="s">
@@ -144,7 +162,7 @@
       <li>Fee paid to the treasury on every release</li></ul></div>
   </div>
   <p style="margin-top:24px">Try it live at <b>dallopay-cardano.pages.dev</b>: the dashboard's wallet-free <b>simulator</b> explains every check, and a <b style="white-space:nowrap">CIP-30</b> wallet (Lace, Eternl, Vespr) can submit a real Plutus transaction against the deployed wallet.</p>
-  <div class="foot"><span>deployments/preprod.json · README "Preprod deployment"</span><span>6</span></div>
+  <div class="foot"><span>deployments/preprod.json · README "Preprod deployment"</span><span>7</span></div>
 </section>
 
 <section class="s">
@@ -159,7 +177,7 @@
     <tr><td>Agent controls</td><td>pause without closing (admin <code>UpdatePermissions</code> deny-all spender)</td><td><span class="tag plan">planned</span></td></tr>
   </table>
   <p style="margin-top:28px">Ask: mainnet support to fund the audit and launch on dallopay.com.</p>
-  <div class="foot"><span>Hyunwook Jung · github.com/Xx1132 · dallopay.com · live demo dallopay-cardano.pages.dev</span><span>7</span></div>
+  <div class="foot"><span>Hyunwook Jung · github.com/Xx1132 · dallopay.com · live demo dallopay-cardano.pages.dev</span><span>8</span></div>
 </section>
 
 </body>

@@ -139,11 +139,11 @@ export function mountDeposit(
 ) {
   const wallets = BrowserWallet.getInstalledWallets();
   root.innerHTML = `
-    <header><h2>Real Preprod transaction with your wallet</h2><span class="pill">CIP-30 · smart wallet Deposit</span></header>
+    <header class="sim-head"><div><h2>Real Preprod transaction with your wallet</h2></div><span class="pill">CIP-30 · smart wallet Deposit</span></header>
     <p class="muted small">Connect a Preprod wallet (Lace, Eternl, Vespr, …) holding test ada from the
       <a href="https://docs.cardano.org/cardano-testnets/tools/faucet" target="_blank" rel="noopener">faucet</a>.
       The page builds a ContractsLibrary <code>Deposit</code> into the live DalloPay agent wallet, runs the
-      deployed Plutus script, and your wallet signs and submits it. Chain reads use the provider chosen in the header.</p>
+      deployed Plutus script, and your wallet signs and submits it. Chain reads use the provider chosen in the Live Preprod tab.</p>
     <div class="sim-actions">
       ${
         wallets.length
@@ -155,7 +155,7 @@ export function mountDeposit(
     </div>
     <div class="sim-grid" id="dp-form" hidden>
       <fieldset><legend>Deposit</legend>
-        <label>Amount <input id="dp-amt" value="2" inputmode="decimal"> test ADA</label>
+        <label><span>Amount</span><span class="field-unit"><input id="dp-amt" value="2" inputmode="decimal"><i>tADA</i></span></label>
         <div class="small muted" id="dp-who"></div>
       </fieldset>
     </div>

@@ -222,8 +222,10 @@ function views() {
     const live = location.hash === "#live";
     $("#try").hidden = live;
     $("#live").hidden = !live;
-    $("#tab-try").setAttribute("aria-selected", String(!live));
-    $("#tab-live").setAttribute("aria-selected", String(live));
+    for (const [id, on] of [["#tab-try", !live], ["#tab-live", live]] as const) {
+      if (on) $(id).setAttribute("aria-current", "page");
+      else $(id).removeAttribute("aria-current");
+    }
   };
   window.addEventListener("hashchange", show);
   show();
@@ -235,8 +237,9 @@ function boot() {
   mountSimulator($("#sim-agent"), $("#sim-escrow"));
   // The CIP-30 transaction builder (Mesh) is large: load it only when asked.
   const cip30 = $("#cip30");
-  cip30.innerHTML = `<header><h2>Real Preprod transaction with your wallet</h2><span class="pill">CIP-30 · smart wallet Deposit</span></header>
-    <p class="muted small">Connect Lace, Eternl or Vespr on Preprod and submit a real Plutus transaction against the deployed agent wallet.</p>
+  cip30.innerHTML = `<header class="sim-head"><div><h2>Real Preprod transaction with your wallet</h2>
+    <p class="muted small">Connect Lace, Eternl or Vespr on Preprod and submit a real Plutus transaction against the deployed agent wallet.</p></div>
+    <span class="pill">CIP-30 · smart wallet Deposit</span></header>
     <div class="sim-actions"><button type="button" id="cip30-load">Connect a Cardano wallet</button></div>`;
   $("#cip30-load").addEventListener("click", async () => {
     ($("#cip30-load") as HTMLButtonElement).disabled = true;

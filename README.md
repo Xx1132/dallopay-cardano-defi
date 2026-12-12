@@ -14,11 +14,15 @@
 
 **[Live App](https://dallopay-cardano.pages.dev)** · **[Pitch deck (PDF)](pitch/dallopay-cardano-pitch.pdf)** · [Preprod deployment](#preprod-deployment) · [Security model](#security-model) · [Team](#team)
 
+[![DalloPay Cardano: the live demo's first screen, with 80 Aiken tests, Preprod verified, and the non-custodial 1% settlement rail](docs/screenshots/hero.png)](https://dallopay-cardano.pages.dev)
+
 | Wallet-free simulator | Kill switch | Live Preprod dashboard |
 |---|---|---|
 | ![Agent spend-policy simulator: a third payment refused by the daily limit, with the Aiken test that proves it](docs/screenshots/simulator-agent-policy.png) | ![Kill switch: the owner closes the wallet and the next agent payment is refused](docs/screenshots/simulator-kill-switch.png) | ![Live dashboard reading the deployed contracts on Preprod](docs/screenshots/live-dashboard.png) |
 
-![Streaming escrow simulator: a claim split between payee and treasury](docs/screenshots/simulator-escrow.png)
+| Streaming escrow: payee / treasury split bar | Ready to ship on mainnet |
+|---|---|
+| ![Streaming escrow simulator: a claim split between payee and treasury](docs/screenshots/simulator-escrow.png) | ![Ready to ship: dallopay.com, the 1% fee model, the mainnet checklist](docs/screenshots/ship.png) |
 
 Not just a spending cap. Four things in one protocol:
 
@@ -159,14 +163,15 @@ Hosted live demo: <https://dallopay-cardano.pages.dev>
 just frontend
 ```
 
-Opens <http://localhost:5173> with two tabs. **Try it** is a wallet-free
-simulator: it re-states the validators' checks in the browser (agent
+Opens <http://localhost:5173>. Under the hero (proof badges, **Try
+Simulator** and **Live Preprod**), the **Simulator** is wallet-free: it re-states the validators' checks in the browser (agent
 payments, daily rollover, the kill switch, escrow claim / settle / refund)
-and names the attack test behind every refusal; the chain stays the
-authority. Below it, **Connect a Cardano wallet** (Lace, Eternl, Vespr on
+and names the attack test behind every refusal, with a live daily-limit
+gauge, an ALLOWED / BLOCKED BY AIKEN VALIDATOR status, and a payee /
+treasury split bar; the chain stays the authority. Below it, **Connect a Cardano wallet** (Lace, Eternl, Vespr on
 Preprod, with faucet test ada) builds a real ContractsLibrary `Deposit`
 into the deployed agent wallet, evaluates the Plutus script, and your
-wallet signs and submits it. **Live on Preprod** is the dashboard: it reads the live Preprod state
+wallet signs and submits it. **Live Preprod** is the dashboard: it reads the live Preprod state
 of the deployment above: Koios works without a key, or choose Blockfrost and
 paste your Preprod project id. The page only reads public chain data. Chain
 requests go through the local Vite server (Koios does not answer cross-origin
@@ -187,7 +192,7 @@ browser requests), which forwards them, with your key, to that provider only.
   Pages only.
 
 In the page, visitors use Koios (no key) or paste their own Blockfrost
-preprod project id in the header; it stays in their browser. Demeter keys
+preprod project id in the Live Preprod tab; it stays in their browser. Demeter keys
 are for the CLI (`DEMETER_API_KEY` in `off-chain/.env.local`, see
 `.env.example`).
 

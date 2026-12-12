@@ -47,7 +47,7 @@ const REASON: Record<number, string> = { 200: "OK", 400: "Bad Request", 402: "Pa
 export function mountAgentTrace(root: HTMLElement) {
   root.classList.add("at");
   root.innerHTML = `
-    <header class="at-head">
+    <header class="sim-head at-head">
       <div>
         <p class="at-eyebrow">AI agent payment rail · x402</p>
         <h2>Agent-to-Merchant Live Trace</h2>
