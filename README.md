@@ -14,15 +14,15 @@
 
 **[Live App](https://dallopay-cardano.pages.dev)** · **[Demo Video (2m)](https://github.com/Xx1132/dallopay-cardano-defi/releases/download/v1.0.0/dallopay-cardano-demo.mp4)** · **[Pitch deck (PDF)](pitch/dallopay-cardano-pitch.pdf)** · [Preprod deployment](#preprod-deployment) · [Security model](#security-model) · [Team](#team)
 
-[![DalloPay Cardano: the live demo's first screen, with 80 Aiken tests, Preprod verified, and the non-custodial 1% settlement rail](docs/screenshots/hero.png)](https://dallopay-cardano.pages.dev)
+[![DalloPay Cardano: the live demo's first screen: one line, the Preprod Live, 80 Aiken Tests and x402 Ready pills, and Run the demo](docs/screenshots/hero.png)](https://dallopay-cardano.pages.dev)
 
 | Wallet-free simulator | Kill switch | Live Preprod dashboard |
 |---|---|---|
 | ![Agent spend-policy simulator: a third payment refused by the daily limit, with the Aiken test that proves it](docs/screenshots/simulator-agent-policy.png) | ![Kill switch: the owner closes the wallet and the next agent payment is refused](docs/screenshots/simulator-kill-switch.png) | ![Live dashboard reading the deployed contracts on Preprod](docs/screenshots/live-dashboard.png) |
 
-| Streaming escrow: payee / treasury split bar | Ready to ship on mainnet |
-|---|---|
-| ![Streaming escrow simulator: a claim split between payee and treasury](docs/screenshots/simulator-escrow.png) | ![Ready to ship: dallopay.com, the 1% fee model, the mainnet checklist](docs/screenshots/ship.png) |
+| Live AI agent · x402 rail | Streaming escrow: payee / treasury split bar | Ready to ship on mainnet |
+|---|---|---|
+| ![Agent-to-Merchant Live Trace: HTTP 402 terms, two payments allowed, two blocked by the spend policy, and the DalloPay invoice receipt](docs/screenshots/agent-trace.png) | ![Streaming escrow simulator: a claim split between payee and treasury](docs/screenshots/simulator-escrow.png) | ![Ready to ship: dallopay.com, the 1% fee model, the mainnet checklist](docs/screenshots/ship.png) |
 
 Not just a spending cap. Four things in one protocol:
 
@@ -163,13 +163,17 @@ Hosted live demo: <https://dallopay-cardano.pages.dev>
 just frontend
 ```
 
-Opens <http://localhost:5173>. Under the hero (proof badges, **Try
-Simulator** and **Live Preprod**), the **Simulator** is wallet-free: it re-states the validators' checks in the browser (agent
-payments, daily rollover, the kill switch, escrow claim / settle / refund)
-and names the attack test behind every refusal, with a live daily-limit
-gauge, an ALLOWED / BLOCKED BY AIKEN VALIDATOR status, and a payee /
-treasury split bar; the chain stays the authority. Below it, **Connect a Cardano wallet** (Lace, Eternl, Vespr on
-Preprod, with faucet test ada) builds a real ContractsLibrary `Deposit`
+Opens <http://localhost:5173>. The first screen keeps four things: a
+one-line hero (Preprod Live, 80 Aiken Tests, x402 Ready, **Run the demo**),
+the **Spend Policy** panel (daily-limit gauge, ALLOWED / BLOCKED BY AIKEN
+VALIDATOR status, agent payments, daily rollover, the kill switch), the
+**Agent-to-Merchant Live Trace** (HTTP 402, then `POST /api/agent-pay`) and
+the **Stream Escrow** split bar (claim / settle / refund). It is wallet-free:
+it re-states the validators' checks in the browser and names the attack test
+behind every refusal; the chain stays the authority. Policy inputs, attack
+cases, the full check lists and the explanations open from toggles in each
+panel. Under **Technical Details / Security Architecture**, **Connect a
+Cardano wallet** (Lace, Eternl, Vespr on Preprod, with faucet test ada) builds a real ContractsLibrary `Deposit`
 into the deployed agent wallet, evaluates the Plutus script, and your
 wallet signs and submits it. **Live Preprod** is the dashboard: it reads the live Preprod state
 of the deployment above: Koios works without a key, or choose Blockfrost and
