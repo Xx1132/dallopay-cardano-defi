@@ -12,7 +12,7 @@
 > spend policy decides. Proven on Preprod, built for Cardano Mainnet (the
 > audit and the mainnet deploy are the next steps, see *Roadmap*).
 
-**[Live App](https://dallopay-cardano.pages.dev)** · **[Pitch deck (PDF)](pitch/dallopay-cardano-pitch.pdf)** · [Preprod deployment](#preprod-deployment) · [Security model](#security-model) · [Team](#team)
+**[Live App](https://dallopay-cardano.pages.dev)** · **[Demo Video (2m)](https://github.com/Xx1132/dallopay-cardano-defi/releases/download/v1.0.0/dallopay-cardano-demo.mp4)** · **[Pitch deck (PDF)](pitch/dallopay-cardano-pitch.pdf)** · [Preprod deployment](#preprod-deployment) · [Security model](#security-model) · [Team](#team)
 
 [![DalloPay Cardano: the live demo's first screen, with 80 Aiken tests, Preprod verified, and the non-custodial 1% settlement rail](docs/screenshots/hero.png)](https://dallopay-cardano.pages.dev)
 
@@ -325,7 +325,7 @@ on-chain/     Aiken: validators/ (entry points) and lib/dallopay/ (logic, tests)
 off-chain/    MeshJS: datum codecs, script instances, transaction parts, scenario, CLI
 frontend/     Vite app: wallet-free simulator, CIP-30 Deposit, read-only Preprod
               dashboard; functions/ is the Cloudflare Pages relay for a hosted build
-docs/         README screenshots
+docs/         README screenshots; demo-video.mp4 (2-minute narrated demo, subtitles in demo-video.srt)
 pitch/        Pitch deck (slides.html is the source of the PDF)
 devnet/       Yaci DevKit lifecycle for the E2E test
 blueprint/    CIP-57 blueprint produced by the Aiken build

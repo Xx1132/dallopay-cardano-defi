@@ -1,0 +1,75 @@
+1
+00:00:00,857 --> 00:00:06,881
+This is DalloPay Cardano, live on the Cardano Preprod network, from the team behind dallopay.com.
+
+2
+00:00:07,045 --> 00:00:12,229
+AI agents spend stablecoins. Aiken validators decide what goes through, not a server.
+
+3
+00:00:12,396 --> 00:00:17,772
+Eighty Aiken tests, fifty-nine attack cases, and seventeen transactions confirmed on Preprod.
+
+4
+00:00:20,350 --> 00:00:24,958
+In the simulator, the agent pays a merchant one hundred test dollars. Allowed.
+
+5
+00:00:25,124 --> 00:00:28,844
+A second payment brings the day to two hundred of two hundred and fifty.
+
+6
+00:00:29,701 --> 00:00:34,477
+The third would cross the daily limit, so the validator blocks it and names the Aiken test.
+
+7
+00:00:35,965 --> 00:00:39,781
+Then the owner pulls the kill switch, and the agent is refused right away.
+
+8
+00:00:39,952 --> 00:00:46,360
+Now an autonomous agent calls a paid API, and gets back HTTP 402 with the payment terms.
+
+9
+00:00:48,015 --> 00:00:53,607
+It pays from its policy wallet. Two calls go through, each matched to a recorded Preprod transaction.
+
+10
+00:00:53,781 --> 00:00:59,205
+The third would pass the daily limit: 403, policy blocked, with the Aiken test named.
+
+11
+00:00:59,381 --> 00:01:05,309
+After the kill switch, even ten test dollars are refused. Every attempt ends in a DalloPay invoice receipt.
+
+12
+00:01:06,664 --> 00:01:10,432
+Streaming escrow releases test dollars to a payee over ten days.
+
+13
+00:01:11,473 --> 00:01:17,521
+When the payee claims, ninety-nine percent goes to the payee and one percent to the treasury, in the same transaction.
+
+14
+00:01:17,697 --> 00:01:20,649
+The validator itself caps that fee at ten percent.
+
+15
+00:01:22,033 --> 00:01:26,329
+Switch to Live Preprod: the deployed contracts, read straight from the chain.
+
+16
+00:01:26,493 --> 00:01:33,669
+The agent wallet, its spend policy, a live escrow, and twenty recorded steps, including the payments the ledger refused.
+
+17
+00:01:34,960 --> 00:01:42,688
+DalloPay already runs dallopay.com, a live non-custodial payment rail with MCP and x402 endpoints for agents.
+
+18
+00:01:42,862 --> 00:01:46,438
+The Cardano wallet and streams plug in behind those same links.
+
+19
+00:01:46,612 --> 00:01:53,476
+Our ask is five thousand dollars to ship: the audit, then mainnet with a production stablecoin, live on dallopay.com.
