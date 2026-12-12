@@ -1,4 +1,5 @@
-import { defineConfig } from "vite";
+import { readFile } from "node:fs/promises";
+import { defineConfig, type Plugin } from "vite";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 
 // The dashboard reads ../deployments/<network>.json (written by `just deploy`).
@@ -20,9 +21,32 @@ for (const n of networks) {
   };
 }
 
+// /api/agent-pay: the same handler the hosted Pages Function serves
+// (functions/api/agent-pay.ts), so `just frontend` runs the agent rail locally.
+const agentPay: Plugin = {
+  name: "dallopay-agent-pay",
+  configureServer(server) {
+    server.middlewares.use("/api/agent-pay", async (req, res) => {
+      const { handleAgentPay } = await server.ssrLoadModule("/src/agent-pay-handler.ts");
+      const record = JSON.parse(await readFile(new URL("../deployments/preprod.json", import.meta.url), "utf8"));
+      const chunks: Buffer[] = [];
+      for await (const c of req) chunks.push(c as Buffer);
+      const request = new Request(`http://localhost${req.originalUrl ?? "/api/agent-pay"}`, {
+        method: req.method,
+        headers: { "content-type": String(req.headers["content-type"] ?? "application/json") },
+        body: req.method === "POST" ? Buffer.concat(chunks) : undefined,
+      });
+      const answer: Response = await handleAgentPay(request, record);
+      res.statusCode = answer.status;
+      answer.headers.forEach((v, k) => res.setHeader(k, v));
+      res.end(await answer.text());
+    });
+  },
+};
+
 export default defineConfig({
   // Mesh (CIP-30 transaction building) expects Buffer and friends.
-  plugins: [nodePolyfills({ include: ["buffer", "process", "util", "stream", "events", "crypto"], globals: { Buffer: true, process: true } })],
+  plugins: [agentPay, nodePolyfills({ include: ["buffer", "process", "util", "stream", "events", "crypto"], globals: { Buffer: true, process: true } })],
   build: { target: "es2022", chunkSizeWarningLimit: 6000 },
   server: { port: 5173, fs: { allow: [".."] }, proxy },
   preview: { port: 4173, proxy },

@@ -4,6 +4,14 @@
 
 **Non-custodial stablecoin payments for people and AI agents, on Cardano.**
 
+> **Why DalloPay wins `$5,000 to ship`:** an existing live rail
+> ([dallopay.com](https://dallopay.com), with x402 and MCP endpoints for AI
+> agents in production) plus an **x402 / MCP agent checkout for Cardano**: the
+> agent reads the HTTP 402 terms, pays through
+> [`POST /api/agent-pay`](#agent-payment-rail-x402), and the on-chain Aiken
+> spend policy decides. Proven on Preprod, built for Cardano Mainnet (the
+> audit and the mainnet deploy are the next steps, see *Roadmap*).
+
 **[Live App](https://dallopay-cardano.pages.dev)** · **[Pitch deck (PDF)](pitch/dallopay-cardano-pitch.pdf)** · [Preprod deployment](#preprod-deployment) · [Security model](#security-model) · [Team](#team)
 
 | Wallet-free simulator | Kill switch | Live Preprod dashboard |
@@ -100,6 +108,49 @@ Stablecoin unit: `b19612036c0250d96311971d1fdded913a2905de2d1999a241a7421a744455
 20. Agent pays 150 tDUSD under the applied policy (350/400 today): [`ca0ac30c2f870a33f1fc0cd68c2da9593f52886ed419c73cb4617b09905d58eb`](https://preprod.cardanoscan.io/transaction/ca0ac30c2f870a33f1fc0cd68c2da9593f52886ed419c73cb4617b09905d58eb)
 
 </details>
+
+## Agent payment rail (x402)
+
+An AI agent that calls a paid API pays through one endpoint, and the deployed
+spend policy decides. Try it on the demo: **Agent-to-Merchant Live Trace**,
+button *Run Autonomous Agent Sequence*: every line in its terminal is a real
+request to the site and its real answer.
+
+| Request | Answer |
+|---|---|
+| `GET /api/agent-pay` | `402 Payment Required`: the terms (`network`, `payTo` = the allow-listed merchant, the per-payment and per-day limits, the script hash), in the body and base64 in the `PAYMENT-REQUIRED` header, as in x402 v2 |
+| `POST /api/agent-pay` `{agentId, amount, asset, payee, dallopayInvoiceId, session?}` | `200` allowed · `403` blocked by the policy (with the Aiken test that proves the refusal) · `400` malformed |
+
+Each answer carries the checks, the evidence and a **DalloPay Invoice Receipt**
+(invoice id in the dallopay.com payment-link format, `/pay/<32 hex>`; SHA-256
+`receiptHash` over the canonical receipt; `settled: false`). Before deciding,
+the endpoint reads Preprod once (Koios): if the agent wallet's NFT is gone
+(the kill switch ran on-chain) the payment is blocked.
+
+The demo sequence, against the launch policy (100 tDUSD per payment, 250 per day):
+
+| Step | Answer | Evidence |
+|---|---|---|
+| 100 tDUSD | 200 | Preprod tx [`3f01dd59…`](https://preprod.cardanoscan.io/transaction/3f01dd59e0f181074760b43615b69e72f89ffc48c21969088ef3788f5022aa9b) |
+| 100 tDUSD (200 / 250) | 200 | Preprod tx [`fbe273be…`](https://preprod.cardanoscan.io/transaction/fbe273be98c1314b20e7bb1cbae36fb298743d01766290542d84de0f8ad037ea) |
+| 100 tDUSD (300 / 250) | 403 `agent_over_daily_limit_fails` | refused by the Preprod node in the recorded run |
+| kill switch, then 10 tDUSD | 403 `agent_payment_after_kill_switch_fails` | devnet E2E (`scenario.integration.test.ts`); the kill switch has not been run on Preprod |
+
+What it is and is not: the relay re-states `validate_spend` for one payment and
+submits nothing; the agent wallet's own transaction is what the validator
+accepts or refuses on-chain. Request amounts in ADA are checked against the
+policy's ada budget (2 ADA per payment), so `15 ADA` is refused with
+`agent_draining_ada_fails`. The session counter (`spentToday`) is reported by
+the caller in this demo; on-chain it lives in the wallet datum. The module
+(`frontend/src/agent-policy.ts`) has no dependencies and follows the
+request / response shape of dallopay.com's x402 endpoint
+(`/api/x402/pay/<id>`); dallopay.com does not offer Cardano yet.
+
+Code: `frontend/src/agent-policy.ts` (the checks), `frontend/src/agent-pay-handler.ts`
+(HTTP), `frontend/functions/api/agent-pay.ts` (Pages Function; the Vite dev
+server serves the same handler), `frontend/src/agent-trace.ts` (the trace).
+Tests: `just test-frontend` (part of `just test`).
+
 ## Run it
 
 Hosted live demo: <https://dallopay-cardano.pages.dev>

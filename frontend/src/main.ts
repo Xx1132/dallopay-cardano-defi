@@ -2,6 +2,7 @@ import "./style.css";
 import { ChainReader, type ProviderConfig, type Tip, type Utxo } from "./chain";
 import * as decode from "./decode";
 import { mountSimulator } from "./simulator";
+import { mountAgentTrace } from "./agent-trace";
 
 // ------------------------------------------------------------ deployment
 
@@ -230,6 +231,7 @@ function views() {
 
 function boot() {
   views();
+  mountAgentTrace($("#agent-trace"));
   mountSimulator($("#sim-agent"), $("#sim-escrow"));
   // The CIP-30 transaction builder (Mesh) is large: load it only when asked.
   const cip30 = $("#cip30");

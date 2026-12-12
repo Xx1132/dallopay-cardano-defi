@@ -43,6 +43,12 @@ frontend-build:
     @echo '{{BOLD + CYAN}}▶ frontend · building · Vite{{NORMAL}}'
     @cd frontend && if [ ! -d node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi && npm run --silent build
 
+# The agent payment rail's policy check (/api/agent-pay), against deployments/preprod.json
+# and the Aiken test names in on-chain/validators/agent_spend_policy.ak.
+test-frontend:
+    @echo '{{BOLD + CYAN}}▶ frontend · testing · agent payment rail{{NORMAL}}'
+    @cd frontend && npm test --silent
+
 # --- Preprod ---
 # Create a throwaway deployer wallet in off-chain/.env.local (prints its address).
 new-wallet:
@@ -63,7 +69,7 @@ build: build-on-chain build-off-chain frontend-build
 # Build the blueprint first (consumers read ../blueprint/plutus.json), then run
 # each component's tests in role order. A fullstack `protocol` component is the
 # blueprint producer, so it builds and tests first.
-test: build-on-chain test-on-chain test-off-chain test-integration
+test: build-on-chain test-on-chain test-off-chain test-integration test-frontend
     @echo '{{BOLD + BLACK + BG_GREEN}}  ✓  All tests passed  {{NORMAL}}'
 
 clean:
