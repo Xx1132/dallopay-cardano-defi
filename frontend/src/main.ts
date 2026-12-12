@@ -218,15 +218,27 @@ function historyCard() {
 // ------------------------------------------------------------------ boot
 
 function views() {
+  // #ship and #details are collapsed sections: going there opens them.
+  const reveal = (hash: string) => {
+    const box = hash === "#ship" || hash === "#details" ? document.querySelector<HTMLDetailsElement>(hash) : null;
+    if (!box) return;
+    box.open = true;
+    requestAnimationFrame(() => box.scrollIntoView({ block: "start" }));
+  };
   const show = () => {
-    const live = location.hash === "#live";
+    const hash = location.hash;
+    const live = hash === "#live";
     $("#try").hidden = live;
     $("#live").hidden = !live;
-    for (const [id, on] of [["#tab-try", !live], ["#tab-live", live]] as const) {
-      if (on) $(id).setAttribute("aria-current", "page");
+    const current = live ? "#tab-live" : hash === "#ship" ? "#tab-ship" : "#tab-try";
+    for (const id of ["#tab-try", "#tab-live", "#tab-ship"]) {
+      if (id === current) $(id).setAttribute("aria-current", "page");
       else $(id).removeAttribute("aria-current");
     }
+    reveal(hash);
   };
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#ship"], a[href="#details"]'))
+    a.addEventListener("click", () => reveal(a.getAttribute("href")!));
   window.addEventListener("hashchange", show);
   show();
 }

@@ -94,7 +94,7 @@ function agentPanel(root: HTMLElement) {
   const st: AgentState = { open: true, balance: 1000n * UNIT, day: 0, spentToday: 0n, log: [] };
   root.innerHTML = `
     <header class="sim-head">
-      <div><h2>Agent spend policy</h2><p class="muted small">The agent signs with a session key; the owner sets the limits and holds the kill switch.</p></div>
+      <div><h2>Spend Policy</h2><p class="muted small">Daily limit enforced by the Aiken validator.</p></div>
       <span class="pill">validate_spend · withdraw-0</span>
     </header>
     <div class="sim-status idle" id="ap-status"></div>
@@ -109,6 +109,13 @@ function agentPanel(root: HTMLElement) {
         <span class="num muted" id="ap-balance"></span>
       </div>
     </div>
+    <div class="sim-actions">
+      <button id="ap-pay" type="button">Agent pays</button>
+      <button id="ap-next" type="button" class="quiet">Next day</button>
+      <button id="ap-kill" type="button" class="danger">Kill switch · owner closes</button>
+      <button id="ap-reset" type="button" class="quiet">Reset</button>
+    </div>
+    <details class="sim-more"><summary>Policy limits, payment and attack cases</summary>
     <div class="sim-grid">
       <fieldset><legend>Policy · owner, via Settings</legend>
         <label><span>Per payment</span><span class="field-unit"><input id="ap-per" value="100" inputmode="decimal"><i>tDUSD</i></span></label>
@@ -128,14 +135,9 @@ function agentPanel(root: HTMLElement) {
         <label class="check"><input type="checkbox" id="ap-token"> Also moves another token out of the wallet</label>
       </fieldset>
     </div>
-    <div class="sim-actions">
-      <button id="ap-pay" type="button">Agent pays</button>
-      <button id="ap-next" type="button" class="quiet">Next day</button>
-      <button id="ap-kill" type="button" class="danger">Kill switch · owner closes</button>
-      <button id="ap-reset" type="button" class="quiet">Reset</button>
-    </div>
-    <div id="ap-out"></div>
-    <details class="sim-history"><summary>Payment log <span class="muted" id="ap-count"></span></summary><ol class="sim-log" id="ap-log"></ol></details>`;
+    </details>
+    <details class="sim-more"><summary>Validator checks</summary><div id="ap-out"><p class="muted small">Press “Agent pays” to see every check.</p></div></details>
+    <details class="sim-more"><summary>Payment log <span class="muted" id="ap-count"></span></summary><ol class="sim-log" id="ap-log"></ol></details>`;
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => root.querySelector(`#${id}`) as T;
   const v = (id: string) => $<HTMLInputElement>(id).value;
   const on = (id: string) => $<HTMLInputElement>(id).checked;
@@ -255,7 +257,7 @@ function agentPanel(root: HTMLElement) {
   });
   $("ap-reset").addEventListener("click", () => {
     Object.assign(st, { open: true, balance: 1000n * UNIT, day: 0, spentToday: 0n, log: [] });
-    out.innerHTML = "";
+    out.innerHTML = `<p class="muted small">Press “Agent pays” to see every check.</p>`;
     status(statusEl, "idle", "READY", "Pay the merchant twice, then a third time: the daily limit refuses it.");
     draw();
   });
@@ -282,7 +284,7 @@ function escrowPanel(root: HTMLElement) {
   let last: { label: string; payee: bigint; fee: bigint; payer?: bigint } | null = null;
   root.innerHTML = `
     <header class="sim-head">
-      <div><h2>Streaming escrow</h2><p class="muted small">A payer streams tDUSD to a payee; every release pays the treasury fee in the same transaction.</p></div>
+      <div><h2>Stream Escrow</h2><p class="muted small">Every release splits payee and treasury fee in one transaction.</p></div>
       <span class="pill">Linear Vesting + fee split</span>
     </header>
     <div class="sim-status idle" id="es-status"></div>
@@ -292,6 +294,14 @@ function escrowPanel(root: HTMLElement) {
       <div class="legend" id="es-legend"></div>
     </div>
     <div class="splitbox" id="es-split"></div>
+    <label class="range time-row"><span>Time</span><input id="es-time" type="range" min="0" max="100" value="50" aria-label="Time since the stream started"></label>
+    <div class="sim-actions">
+      <button id="es-claim" type="button">Payee claims</button>
+      <button id="es-settle" type="button" class="quiet">Payer settles the milestone</button>
+      <button id="es-refund" type="button" class="quiet">Both stop the stream</button>
+      <button id="es-reset" type="button" class="quiet">Reset</button>
+    </div>
+    <details class="sim-more"><summary>Stream terms and claim amount</summary>
     <div class="sim-grid">
       <fieldset><legend>Stream · payer locks</legend>
         <label><span>Total</span><span class="field-unit"><input id="es-total" value="300" inputmode="decimal"><i>tDUSD</i></span></label>
@@ -299,17 +309,11 @@ function escrowPanel(root: HTMLElement) {
         <label><span>Duration</span><span class="field-unit"><input id="es-days" value="10" inputmode="numeric"><i>days</i></span></label>
       </fieldset>
       <fieldset><legend>Release</legend>
-        <label class="range"><span>Time</span><input id="es-time" type="range" min="0" max="100" value="50" aria-label="Time since the stream started"></label>
         <label><span>Claim amount</span><span class="field-unit"><input id="es-amt" value="" placeholder="all vested" inputmode="decimal"><i>tDUSD</i></span></label>
       </fieldset>
     </div>
-    <div class="sim-actions">
-      <button id="es-claim" type="button">Payee claims</button>
-      <button id="es-settle" type="button" class="quiet">Payer settles the milestone</button>
-      <button id="es-refund" type="button" class="quiet">Both stop the stream</button>
-      <button id="es-reset" type="button" class="quiet">Reset</button>
-    </div>
-    <div id="es-out"></div>`;
+    </details>
+    <details class="sim-more"><summary>Validator checks</summary><div id="es-out"><p class="muted small">Press “Payee claims” to see every check.</p></div></details>`;
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => root.querySelector(`#${id}`) as T;
   const v = (id: string) => $<HTMLInputElement>(id).value;
   const out = $("es-out");
@@ -443,7 +447,7 @@ function escrowPanel(root: HTMLElement) {
     locked = terms().total;
     closed = false;
     last = null;
-    out.innerHTML = "";
+    out.innerHTML = `<p class="muted small">Press “Payee claims” to see every check.</p>`;
     status(statusEl, "idle", "READY", "Move the time slider, then claim: the split bar shows where each unit goes.");
     draw();
   });

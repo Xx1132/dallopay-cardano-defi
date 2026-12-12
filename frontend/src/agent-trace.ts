@@ -49,12 +49,11 @@ export function mountAgentTrace(root: HTMLElement) {
   root.innerHTML = `
     <header class="sim-head at-head">
       <div>
-        <p class="at-eyebrow">AI agent payment rail · x402</p>
+        <p class="at-eyebrow">Live AI agent · x402 rail</p>
         <h2>Agent-to-Merchant Live Trace</h2>
       </div>
       <span class="pill">HTTP 402 → POST /api/agent-pay</span>
     </header>
-    <p class="at-lead">An AI agent buys paid API calls. It reads the 402 terms, pays from its policy wallet, and the deployed Aiken spend policy decides. Every line below is a real request to this site and its real answer.</p>
     <div class="at-actions">
       <button type="button" class="btn primary" id="at-run">Run Autonomous Agent Sequence</button>
       <button type="button" class="btn ghost quiet" id="at-reset" hidden>Reset</button>
@@ -81,9 +80,12 @@ export function mountAgentTrace(root: HTMLElement) {
       </div>
     </div>
     <div class="at-receipt" id="at-receipt" hidden></div>
-    <p class="at-foot small">Amounts follow the policy deployed on Preprod (${esc(show(policy.perPayment))} tDUSD per payment, ${esc(
+    <details class="sim-more"><summary>How this trace works</summary>
+    <p class="small muted">An AI agent buys paid API calls. It reads the 402 terms, pays from its policy wallet, and the deployed Aiken spend policy decides. Every line in the terminal is a real request to this site and its real answer.</p>
+    <p class="small muted">Amounts follow the policy deployed on Preprod (${esc(show(policy.perPayment))} tDUSD per payment, ${esc(
       show(policy.perDay),
-    )} per day, ≤ ${esc(show(policy.maxAda))} ADA out). The relay checks the policy and submits nothing; the evidence links open the transactions the Preprod run recorded for the same rule path.</p>`;
+    )} per day, ≤ ${esc(show(policy.maxAda))} ADA out). The relay checks the policy and submits nothing; the evidence links open the transactions the Preprod run recorded for the same rule path.</p>
+    </details>`;
 
   const $ = <T extends HTMLElement>(id: string) => root.querySelector(`#${id}`) as T;
   const log = $("at-log");

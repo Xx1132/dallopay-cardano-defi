@@ -18,7 +18,7 @@
         <span class="word">DalloPay <span>Cardano</span></span>
       </a>
       <nav class="tabs" aria-label="Sections">
-        <a href="#try" id="tab-try">Simulator</a>
+        <a href="#try" id="tab-try">Demo</a>
         <a href="#live" id="tab-live">Live Preprod</a>
         <a href="#ship" id="tab-ship">Mainnet</a>
       </nav>
@@ -26,60 +26,24 @@
     </header>
 
     <section class="hero" id="top">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span> Cardano Preprod · Aiken validators · MeshJS</p>
-        <h1>Agents spend.<br /><em>Validators decide.</em></h1>
-        <p class="sub">Non-custodial stablecoin payments for people and AI agents. Every limit, kill switch and fee split is enforced on-chain, not by a server.</p>
-        <ul class="badges" aria-label="Proof points">
-          <li><span class="b-ico" aria-hidden="true">✓</span><span><b>80 Aiken tests</b><small>59 attack cases · all passing</small></span></li>
-          <li><span class="b-ico live" aria-hidden="true">●</span><span><b>Preprod live verified</b><small>17 txs confirmed · 3 refused by the ledger</small></span></li>
-          <li><span class="b-ico" aria-hidden="true">◆</span><span><b>Non-custodial rail</b><small>1% settlement fee · 10% on-chain cap</small></span></li>
-        </ul>
-        <div class="ctas">
-          <a class="btn primary" href="#try">Try Simulator <span aria-hidden="true">→</span></a>
-          <a class="btn ghost" href="#live"><span class="pulse" aria-hidden="true"></span>Live Preprod</a>
-        </div>
+      <h1>Agents spend. <em>Validators decide.</em></h1>
+      <p class="hero-line">Non-custodial stablecoin payments for AI agents, enforced on-chain by Aiken validators.</p>
+      <ul class="hero-pills" aria-label="Status">
+        <li class="live"><span class="led" aria-hidden="true"></span>Preprod Live</li>
+        <li><span aria-hidden="true">✓</span>80 Aiken Tests</li>
+        <li><span aria-hidden="true">◆</span>x402 Ready</li>
+      </ul>
+      <div class="ctas">
+        <a class="btn primary" href="#try">Run the demo <span aria-hidden="true">↓</span></a>
+        <a class="text-link" href="#live">Live Preprod →</a>
       </div>
-      <figure class="hero-art" aria-label="From the Preprod run: step 10 accepted, step 11 refused by the daily limit">
-        <div class="slip" aria-hidden="true">
-          <div class="slip-head"><span>Step 10 · agent payment</span><span class="chip ok">ALLOWED</span></div>
-          <div class="slip-amt"><b class="num">100</b> tDUSD <span>→ merchant</span></div>
-          <div class="gauge-label"><span>Spent today</span><b class="num">200 / 250</b></div>
-          <div class="gauge"><span style="width:80%"></span></div>
-        </div>
-        <div class="slip slip-2" aria-hidden="true">
-          <div class="slip-head"><span>Step 11 · 100 tDUSD more</span><span class="chip bad">BLOCKED</span></div>
-          <div class="gauge over"><span style="width:100%"></span></div>
-          <code class="slip-test">agent_over_daily_limit_fails</code>
-        </div>
-        <div class="slip slip-3" aria-hidden="true">
-          <div class="slip-head"><span>Stream release · 1% fee</span></div>
-          <div class="split"><span class="payee" style="width:99%"></span><span class="treasury" style="width:1%"></span></div>
-          <div class="split-legend"><span><i class="payee"></i>Payee 99%</span><span><i class="treasury"></i>Treasury 1%</span></div>
-        </div>
-        <figcaption>From the Preprod run, <code>deployments/preprod.json</code></figcaption>
-      </figure>
     </section>
 
-    <ul class="stats" aria-label="Protocol facts">
-      <li><b class="num">80</b><span>Aiken tests, 0 failures</span></li>
-      <li><b class="num">59</b><span>attack cases refused</span></li>
-      <li><b class="num">6</b><span>scripts on Preprod</span></li>
-      <li><b class="num">20</b><span>scenario steps recorded</span></li>
-      <li><b class="num">≤10%</b><span>fee cap in the validator</span></li>
-    </ul>
-
     <section id="try" class="view">
-      <div class="view-head">
-        <p class="k">01 · Simulator</p>
-        <h2>Play the agent and the owner</h2>
-        <p class="lead">No wallet, no chain. Each check is a condition the validators enforce; each refusal names the Aiken test that proves it.</p>
-      </div>
       <main class="grid">
-        <section class="card wide" id="agent-trace"></section>
         <section class="card wide" id="sim-agent"></section>
+        <section class="card wide" id="agent-trace"></section>
         <section class="card wide" id="sim-escrow"></section>
-        <section class="card wide" id="cip30"></section>
       </main>
     </section>
 
@@ -103,12 +67,29 @@
       <main id="cards" class="grid"></main>
     </section>
 
-    <section id="ship" class="ship">
-      <div class="view-head">
-        <p class="k">03 · Ready to ship</p>
-        <h2>Ready to Ship on Mainnet · DalloPay Integration</h2>
-        <p class="lead">A team that already runs a payment rail, a fee the validator caps, and a short path from Preprod to paid.</p>
-      </div>
+    <details class="more" id="details">
+      <summary><span class="more-k">Technical</span>Technical Details / Security Architecture</summary>
+      <p class="lead">Every limit, kill switch and fee split is enforced on-chain by the DalloPay validators, not by a server. The simulator re-states each validator check in the browser, and each refusal names the Aiken attack test that proves it; the chain is the authority.</p>
+      <ul class="stats" aria-label="Protocol facts">
+        <li><b class="num">80</b><span>Aiken tests, 0 failures</span></li>
+        <li><b class="num">59</b><span>attack cases refused</span></li>
+        <li><b class="num">6</b><span>scripts on Preprod</span></li>
+        <li><b class="num">20</b><span>scenario steps recorded</span></li>
+        <li><b class="num">≤10%</b><span>fee cap in the validator</span></li>
+      </ul>
+      <ul class="tech-notes">
+        <li><b>Agent spend policy</b>: a withdraw-0 script runs on every spend of the ContractsLibrary smart wallet and checks the per-payment and per-day stablecoin limits, the ADA budget, the recipient allow list and the period counter. The owner changes limits only through a time-locked Propose → Apply.</li>
+        <li><b>Kill switch</b>: the wallet admin signs <code>Close</code>, which burns the wallet NFT and returns the funds in one transaction; the agent cannot drop its own limits.</li>
+        <li><b>Streaming escrow</b>: linear vesting with an early milestone settle and a fair two-party stop; every release pays the treasury fee (capped at 10% by the validator) in the same transaction, and each payout is tagged with the escrow input against double satisfaction.</li>
+        <li><b>x402 rail</b>: <code>GET /api/agent-pay</code> answers HTTP 402 with the payment terms; <code>POST /api/agent-pay</code> checks a payment against the spend policy deployed on Preprod and returns a DalloPay invoice receipt. The relay submits nothing.</li>
+        <li><b>Live view</b>: reads public chain data through the provider you choose (Koios needs no key; a Blockfrost id stays in this browser and is sent only to that provider, via this site's relay).</li>
+      </ul>
+      <section class="card wide" id="cip30"></section>
+    </details>
+
+    <details class="more" id="ship">
+      <summary><span class="more-k">Mainnet</span>Ready to Ship on Mainnet · DalloPay Integration</summary>
+      <p class="lead">A team that already runs a payment rail, a fee the validator caps, and a short path from Preprod to paid.</p>
       <div class="ship-grid">
         <article class="ship-card">
           <span class="ship-ico" aria-hidden="true">
@@ -147,10 +128,10 @@
           </ol>
         </article>
       </div>
-    </section>
+    </details>
 
     <footer>
-      <span>The simulator mirrors the validator rules in your browser; the chain is the authority. The live view reads public chain data through the provider you choose, via this site's relay.</span>
+      <span>Simulator in the browser, Aiken validators on Cardano Preprod.</span>
       <span class="foot-links"><a href="https://github.com/Xx1132/dallopay-cardano-defi" target="_blank" rel="noopener">Source</a> · <a href="https://dallopay.com" target="_blank" rel="noopener">dallopay.com</a> · Apache-2.0</span>
     </footer>
     <script type="module" src="/src/main.ts"></script>
